@@ -377,6 +377,17 @@ function describirPlan(
   };
 }
 
+function capacidadZoom(licenciada: boolean): number {
+  return licenciada ? 2 : 1;
+}
+
+function actualizarCapacidad(
+  licenciaAnterior: boolean | undefined,
+  licenciaZoom: boolean
+): Readonly<{ limiteConcurrente?: number }> {
+  return licenciaAnterior === licenciaZoom ? {} : { limiteConcurrente: capacidadZoom(licenciaZoom) };
+}
+
 async function aplicarSincronizacion(
   db: PrismaClient,
   grupo: GrupoElegido,
@@ -428,7 +439,7 @@ async function aplicarSincronizacion(
             ...datosDelMiembro(miembro),
             proveedorId,
             prioridad,
-            limiteConcurrente: miembro.licenciado ? 2 : 1,
+            limiteConcurrente: capacidadZoom(miembro.licenciado),
             activa: true
           }
         });
@@ -439,9 +450,7 @@ async function aplicarSincronizacion(
           data: {
             ...datosDelMiembro(miembro),
             fueraDelGrupoAt: null,
-            ...(miembro.licenciado !== cuentaPorId.get(cuentaId)?.tieneLicencia
-              ? { limiteConcurrente: miembro.licenciado ? 2 : 1 }
-              : {}),
+            ...actualizarCapacidad(cuentaPorId.get(cuentaId)?.tieneLicencia, miembro.licenciado),
             ...(reactivar ? { activa: true } : {})
           }
         });

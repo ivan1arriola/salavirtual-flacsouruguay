@@ -251,7 +251,9 @@ export async function reservasZoomExternas(
   entrada: Readonly<{ cuentaIds: readonly string[]; desde: Date; hasta?: Date }>,
   ahora = new Date()
 ): Promise<ReadonlyArray<Readonly<{ cuentaProveedorId: string; inicio: Date; fin: Date }>>> {
-  if (entrada.cuentaIds.length === 0) return [];
+  if (entrada.cuentaIds.length === 0) {
+    return [];
+  }
   const filas = await db.reunionZoomObservada.findMany({
     where: {
       // Ignorada solo oculta la diferencia del diagnóstico: Zoom sigue ocupado y la sala no se reasigna.

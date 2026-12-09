@@ -44,6 +44,18 @@ export type GestionEncuentrosDependencies = Readonly<{
 
 const ESTADOS_OCUPAN_CAPACIDAD = ["PROGRAMADA", "EN_CURSO"] as const;
 
+function validarHorarioReunionCompartida(
+  reunionCompartidaId: string | null | undefined,
+  reservas: readonly Readonly<{ reunionProveedorId: string | null }>[]
+): void {
+  if (
+    reunionCompartidaId &&
+    reservas.some(({ reunionProveedorId }) => reunionProveedorId === reunionCompartidaId)
+  ) {
+    throw new ConflictApiError("La serie no puede tener encuentros superpuestos.");
+  }
+}
+
 export async function agregarEncuentro(
   dependencies: GestionEncuentrosDependencies,
   actor: SessionActor,
@@ -162,12 +174,7 @@ export async function agregarEncuentro(
       desde: input.inicio,
       hasta: input.fin
     });
-    if (
-      eventoCompartido &&
-      conflicts.some(({ reunionProveedorId }) => reunionProveedorId === eventoCompartido.reunionProveedorId)
-    ) {
-      throw new ConflictApiError("La serie no puede tener encuentros superpuestos.");
-    }
+    validarHorarioReunionCompartida(eventoCompartido?.reunionProveedorId, conflicts);
     const hostId = elegirCuentaHostParaPeriodos(
       eventoCompartido?.cuentaProveedorId ?? seriePreferredHost,
       hostsElegibles,
@@ -327,12 +334,7 @@ export async function actualizarEncuentro(
             }
           })
         ]);
-        if (
-          event.reunionProveedorId &&
-          conflicts.some(({ reunionProveedorId }) => reunionProveedorId === event.reunionProveedorId)
-        ) {
-          throw new ConflictApiError("La serie no puede tener encuentros superpuestos.");
-        }
+        validarHorarioReunionCompartida(event.reunionProveedorId, conflicts);
         const externasZoom =
           event.proveedor.tipo === "ZOOM"
             ? await reservasZoomExternas(tx, {
