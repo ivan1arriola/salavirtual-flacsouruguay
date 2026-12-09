@@ -243,7 +243,7 @@ export async function crearReuniones(
         : [];
     const cuentaHostId = elegirCuentaHostParaPeriodos(
       null,
-      hosts.map((host) => (tipoProveedor === "ZOOM" ? { ...host, limiteConcurrente: 1 } : host)),
+      hosts,
       [
         ...occupiedHosts.flatMap(({ cuentaProveedorId, instancia }) =>
           cuentaProveedorId

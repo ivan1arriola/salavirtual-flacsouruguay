@@ -1,3 +1,4 @@
+import { reservasZoomExternas } from "@/src/modules/operaciones/zoom-agenda-observada.service";
 import type { PrismaClient } from "@prisma/client";
 import { seleccionarEventoProveedorActivo } from "./evento-proveedor-activo.domain";
 import { MARGEN_SEGURIDAD_HORAS_APLICAR } from "./migracion-zoom-aplicar.service";
@@ -146,19 +147,22 @@ export async function obtenerVistaPreviaMigracionZoomPorSerie(
     ahora,
     margenSeguridadHoras: MARGEN_SEGURIDAD_HORAS_APLICAR,
     series,
-    hosts: hosts.map((host) => ({ ...host, limiteConcurrente: 1 })),
-    reservasZoom: reservas.flatMap(({ cuentaProveedorId, instanciaSalaId, instancia }) =>
-      cuentaProveedorId
-        ? [
-            {
-              cuentaProveedorId,
-              inicio: instancia.inicioProgramadoAt,
-              fin: instancia.finProgramadoAt,
-              instanciaId: instanciaSalaId
-            }
-          ]
-        : []
-    )
+    hosts,
+    reservasZoom: [
+      ...reservas.flatMap(({ cuentaProveedorId, instanciaSalaId, instancia }) =>
+        cuentaProveedorId
+          ? [
+              {
+                cuentaProveedorId,
+                inicio: instancia.inicioProgramadoAt,
+                fin: instancia.finProgramadoAt,
+                instanciaId: instanciaSalaId
+              }
+            ]
+          : []
+      ),
+      ...(await reservasZoomExternas(db, { cuentaIds: hosts.map(({ id }) => id), desde: ahora }, ahora))
+    ]
   });
 
   const conteos: Record<EstadoVistaPreviaZoom, number> = {

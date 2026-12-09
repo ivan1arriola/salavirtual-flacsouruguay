@@ -7,6 +7,7 @@ import {
   IntegrationApiError,
   NotFoundApiError
 } from "@/src/lib/http/api-error";
+import { elegirCuentaHostParaPeriodos } from "@/src/modules/reuniones/encuentros.domain";
 import { seleccionarEventoProveedorActivo } from "@/src/modules/reuniones/evento-proveedor-activo.domain";
 import { elegirOcurrenciaDelEncuentro } from "./zoom-agenda-observada.domain";
 import { leerInconsistenciasAgendaZoom, reservasZoomExternas } from "./zoom-agenda-observada.service";
@@ -162,27 +163,33 @@ export async function corregirHorarioEnZoom(
   if (!instancia || instancia.estado !== "PROGRAMADA") {
     throw new ConflictApiError("El encuentro ya no está programado.");
   }
-  // Zoom no distingue cuentas ocupadas: la sala del anfitrión no puede quedar con dos reuniones a la vez.
   const { ocurrencia } = elegida;
-  const choqueLocal = reuniones.some(
-    (otra) =>
-      otra.instanciaId !== reunion.instanciaId &&
-      otra.cuentaId !== null &&
-      otra.cuentaId === ocurrencia.cuentaProveedorId &&
-      otra.inicio < reunion.fin &&
-      reunion.inicio < otra.fin
-  );
-  const externas = ocurrencia.cuentaProveedorId
-    ? await reservasZoomExternas(deps.db, {
-        cuentaIds: [ocurrencia.cuentaProveedorId],
+  const cuentaId = ocurrencia.cuentaProveedorId;
+  if (cuentaId) {
+    const [cuenta, externas] = await Promise.all([
+      deps.db.cuentaProveedor.findUnique({
+        where: { id: cuentaId },
+        select: { id: true, prioridad: true, limiteConcurrente: true }
+      }),
+      reservasZoomExternas(deps.db, {
+        cuentaIds: [cuentaId],
         desde: reunion.inicio,
         hasta: reunion.fin
       })
-    : [];
-  if (choqueLocal || externas.length > 0) {
-    throw new ConflictApiError(
-      "La sala de Zoom ya está ocupada en el horario del encuentro (otro encuentro o una reunión creada en Zoom)."
+    ]);
+    const locales = reuniones.filter(
+      (otra) => otra.instanciaId !== reunion.instanciaId && otra.cuentaId === cuentaId
     );
+    const comparteReunion = locales.some(
+      (otra) => otra.meetingId === reunion.meetingId && otra.inicio < reunion.fin && reunion.inicio < otra.fin
+    );
+    const reservas = locales.map(({ inicio, fin }) => ({ cuentaProveedorId: cuentaId, inicio, fin }));
+    if (
+      comparteReunion ||
+      !elegirCuentaHostParaPeriodos(cuentaId, cuenta ? [cuenta] : [], [...reservas, ...externas], [reunion])
+    ) {
+      throw new ConflictApiError("La sala de Zoom ya alcanzó su límite en el horario del encuentro.");
+    }
   }
 
   // Última comprobación justo antes de la llamada externa: si otra operación movió o canceló el encuentro

@@ -1,3 +1,4 @@
+import { hayPeriodosSuperpuestos } from "./periodos.domain";
 import { elegirCuentaHostParaPeriodos } from "./encuentros.domain";
 
 export type CandidatoMigracionZoom = Readonly<{
@@ -105,7 +106,7 @@ export function planificarMigracionZoom(
 
       const hostId = elegirCuentaHostParaPeriodos(
         candidato.cuentaZoomPreferidaId,
-        input.hosts.map((host) => ({ ...host, limiteConcurrente: 1 })),
+        input.hosts,
         acumulado.reservas,
         [{ inicio: candidato.inicio, fin: candidato.fin }]
       );
@@ -190,7 +191,6 @@ export function planificarMigracionZoomPorSerie(
         filas: [...acumulado.filas, fila],
         reservas: [...acumulado.reservas, ...reservas]
       });
-      const propios = new Set(serie.encuentros.map(({ id }) => id));
       const futuros = serie.encuentros.filter(
         (encuentro) =>
           encuentro.estado === "PROGRAMADA" &&
@@ -229,28 +229,28 @@ export function planificarMigracionZoomPorSerie(
       const sinPreparar = aMigrar.some(
         (encuentro) => !encuentro.meetPreparado || !encuentro.meetJoinUrl || encuentro.zoomSincronizado
       );
-      if (!compartida || sinPreparar) {
+      if (!compartida || sinPreparar || hayPeriodosSuperpuestos(futuros)) {
         return agregar({ ...conEncuentros, estado: "REVISAR" });
       }
 
       const hostsElegibles =
         enZoom.length > 0 ? input.hosts.filter(({ id }) => id === serie.cuentaZoomPreferidaId) : input.hosts;
-      const periodos = aMigrar.map(({ inicio, fin }) => ({ inicio, fin }));
+      const propios = new Set(aMigrar.map(({ id }) => id));
       const reservasAjenas = acumulado.reservas.filter(
         ({ instanciaId }) => !instanciaId || !propios.has(instanciaId)
       );
       const hostId = elegirCuentaHostParaPeriodos(
         serie.cuentaZoomPreferidaId,
-        hostsElegibles.map((host) => ({ ...host, limiteConcurrente: 1 })),
+        hostsElegibles,
         reservasAjenas,
-        periodos
+        aMigrar
       );
       if (!hostId) {
         return agregar({ ...conEncuentros, estado: "SIN_SALA" });
       }
       return agregar(
         { ...conEncuentros, estado: "MIGRABLE", hostId },
-        periodos.map((periodo) => ({ cuentaProveedorId: hostId, ...periodo }))
+        aMigrar.map(({ id, inicio, fin }) => ({ cuentaProveedorId: hostId, inicio, fin, instanciaId: id }))
       );
     },
     { filas: [], reservas: [...input.reservasZoom] }

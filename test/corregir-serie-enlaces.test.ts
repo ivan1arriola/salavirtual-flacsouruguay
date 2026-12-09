@@ -141,6 +141,7 @@ function crearEscenario(opciones: Opciones = {}) {
       }),
       findMany: vi.fn(async () => [])
     },
+    reunionZoomObservada: { findMany: vi.fn(async () => []) },
     eventoProveedor: {
       findMany: vi.fn(async () =>
         opciones.ocupaH1

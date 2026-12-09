@@ -63,6 +63,7 @@ function crearDb(instancias: unknown[], opciones: { reservas?: unknown[]; hosts?
           ]
       )
     },
+    reunionZoomObservada: { findMany: vi.fn(async () => []) },
     eventoProveedor: {
       findMany: vi.fn(async () => opciones.reservas ?? []),
       update: escritura,

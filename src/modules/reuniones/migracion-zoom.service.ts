@@ -1,3 +1,4 @@
+import { reservasZoomExternas } from "@/src/modules/operaciones/zoom-agenda-observada.service";
 import type { PrismaClient } from "@prisma/client";
 import { ForbiddenApiError, NotFoundApiError, ValidationApiError } from "@/src/lib/http/api-error";
 import { seleccionarEventoProveedorActivo } from "./evento-proveedor-activo.domain";
@@ -217,12 +218,15 @@ export async function obtenerVistaPreviaMigracionZoom(
   const plan = planificarMigracionZoom({
     ahora,
     margenSeguridadHoras: MARGEN_SEGURIDAD_HORAS,
-    hosts: hosts.map((host) => ({ ...host, limiteConcurrente: 1 })),
-    reservasZoom: reservas.flatMap(({ cuentaProveedorId, instancia }) =>
-      cuentaProveedorId
-        ? [{ cuentaProveedorId, inicio: instancia.inicioProgramadoAt, fin: instancia.finProgramadoAt }]
-        : []
-    ),
+    hosts,
+    reservasZoom: [
+      ...reservas.flatMap(({ cuentaProveedorId, instancia }) =>
+        cuentaProveedorId
+          ? [{ cuentaProveedorId, inicio: instancia.inicioProgramadoAt, fin: instancia.finProgramadoAt }]
+          : []
+      ),
+      ...(await reservasZoomExternas(db, { cuentaIds: hosts.map(({ id }) => id), desde: ahora }, ahora))
+    ],
     candidatos: instancias.map((instancia) => {
       const activo = seleccionarEventoProveedorActivo(instancia)?.proveedor.tipo;
       const meet = instancia.eventosProveedor.find(({ proveedor }) => proveedor.tipo === "GOOGLE_MEET");

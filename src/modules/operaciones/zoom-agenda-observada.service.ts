@@ -244,19 +244,20 @@ export async function idsReunionesZoomPropias(db: Db, ids: readonly string[]): P
 
 /**
  * Períodos ocupados en Zoom por reuniones que la app no creó, por cuenta anfitriona.
- * Alimenta la elección de sala para que una reunión nueva nunca se superponga con ellas.
+ * Estas reuniones consumen capacidad al elegir una sala.
  */
 export async function reservasZoomExternas(
   db: Db,
-  entrada: Readonly<{ cuentaIds: readonly string[]; desde: Date; hasta: Date }>,
+  entrada: Readonly<{ cuentaIds: readonly string[]; desde: Date; hasta?: Date }>,
   ahora = new Date()
 ): Promise<ReadonlyArray<Readonly<{ cuentaProveedorId: string; inicio: Date; fin: Date }>>> {
+  if (entrada.cuentaIds.length === 0) return [];
   const filas = await db.reunionZoomObservada.findMany({
     where: {
       // Ignorada solo oculta la diferencia del diagnóstico: Zoom sigue ocupado y la sala no se reasigna.
       estado: "ACTIVA",
       cuentaProveedorId: { in: [...entrada.cuentaIds] },
-      inicioAt: { lt: entrada.hasta },
+      ...(entrada.hasta ? { inicioAt: { lt: entrada.hasta } } : {}),
       finAt: { gt: entrada.desde > ahora ? entrada.desde : ahora }
     },
     select: { cuentaProveedorId: true, meetingId: true, inicioAt: true, finAt: true }

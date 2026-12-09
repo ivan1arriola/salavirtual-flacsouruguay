@@ -109,7 +109,7 @@ export async function agregarEncuentro(
       tx.cuentaProveedor.findMany({
         where: { proveedorId: provider.id, ...CUENTA_ZOOM_ASIGNABLE },
         orderBy: { prioridad: "asc" },
-        select: { id: true, prioridad: true }
+        select: { id: true, prioridad: true, limiteConcurrente: true }
       }),
       tx.eventoProveedor.findMany({
         where: {
@@ -123,6 +123,7 @@ export async function agregarEncuentro(
         },
         select: {
           cuentaProveedorId: true,
+          reunionProveedorId: true,
           instancia: { select: { inicioProgramadoAt: true, finProgramadoAt: true } }
         }
       })
@@ -161,10 +162,15 @@ export async function agregarEncuentro(
       desde: input.inicio,
       hasta: input.fin
     });
+    if (
+      eventoCompartido &&
+      conflicts.some(({ reunionProveedorId }) => reunionProveedorId === eventoCompartido.reunionProveedorId)
+    ) {
+      throw new ConflictApiError("La serie no puede tener encuentros superpuestos.");
+    }
     const hostId = elegirCuentaHostParaPeriodos(
       eventoCompartido?.cuentaProveedorId ?? seriePreferredHost,
-      // Zoom opera con capacidad 1 por host.
-      hostsElegibles.map((host) => ({ ...host, limiteConcurrente: 1 })),
+      hostsElegibles,
       [
         ...conflicts.flatMap(({ cuentaProveedorId, instancia }) =>
           cuentaProveedorId
@@ -316,10 +322,17 @@ export async function actualizarEncuentro(
             },
             select: {
               cuentaProveedorId: true,
+              reunionProveedorId: true,
               instancia: { select: { inicioProgramadoAt: true, finProgramadoAt: true } }
             }
           })
         ]);
+        if (
+          event.reunionProveedorId &&
+          conflicts.some(({ reunionProveedorId }) => reunionProveedorId === event.reunionProveedorId)
+        ) {
+          throw new ConflictApiError("La serie no puede tener encuentros superpuestos.");
+        }
         const externasZoom =
           event.proveedor.tipo === "ZOOM"
             ? await reservasZoomExternas(tx, {
@@ -332,7 +345,7 @@ export async function actualizarEncuentro(
           host &&
           elegirCuentaHostParaPeriodos(
             host.id,
-            [event.proveedor.tipo === "ZOOM" ? { ...host, limiteConcurrente: 1 } : host],
+            [host],
             [
               ...conflicts.flatMap(({ cuentaProveedorId, instancia }) =>
                 cuentaProveedorId

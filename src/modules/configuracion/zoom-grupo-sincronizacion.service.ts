@@ -424,13 +424,26 @@ async function aplicarSincronizacion(
 
       for (const { miembro, prioridad } of plan.crear) {
         await tx.cuentaProveedor.create({
-          data: { ...datosDelMiembro(miembro), proveedorId, prioridad, limiteConcurrente: 1, activa: true }
+          data: {
+            ...datosDelMiembro(miembro),
+            proveedorId,
+            prioridad,
+            limiteConcurrente: miembro.licenciado ? 2 : 1,
+            activa: true
+          }
         });
       }
       for (const { cuentaId, miembro, reactivar } of plan.actualizar) {
         await tx.cuentaProveedor.update({
           where: { id: cuentaId },
-          data: { ...datosDelMiembro(miembro), fueraDelGrupoAt: null, ...(reactivar ? { activa: true } : {}) }
+          data: {
+            ...datosDelMiembro(miembro),
+            fueraDelGrupoAt: null,
+            ...(miembro.licenciado !== cuentaPorId.get(cuentaId)?.tieneLicencia
+              ? { limiteConcurrente: miembro.licenciado ? 2 : 1 }
+              : {}),
+            ...(reactivar ? { activa: true } : {})
+          }
         });
       }
       // Una cuenta que ya estaba fuera del grupo conserva la fecha en que salió.

@@ -1,3 +1,4 @@
+import { reservasZoomExternas } from "@/src/modules/operaciones/zoom-agenda-observada.service";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { ForbiddenApiError, ValidationApiError } from "@/src/lib/http/api-error";
@@ -327,12 +328,15 @@ async function evaluarSerie(
         calendarEventId: meet?.externalEventId ?? null
       };
     }),
-    hosts: hosts.map((host) => ({ ...host, limiteConcurrente: 1 })),
-    reservasZoom: reservas.flatMap(({ cuentaProveedorId, instancia }) =>
-      cuentaProveedorId
-        ? [{ cuentaProveedorId, inicio: instancia.inicioProgramadoAt, fin: instancia.finProgramadoAt }]
-        : []
-    )
+    hosts,
+    reservasZoom: [
+      ...reservas.flatMap(({ cuentaProveedorId, instancia }) =>
+        cuentaProveedorId
+          ? [{ cuentaProveedorId, inicio: instancia.inicioProgramadoAt, fin: instancia.finProgramadoAt }]
+          : []
+      ),
+      ...(await reservasZoomExternas(tx, { cuentaIds: hosts.map(({ id }) => id), desde: ahora }, ahora))
+    ]
   });
   return { instancias, vigentes, evaluacion, plan, hosts, proveedorZoomId: proveedorZoom.id, reunion };
 }

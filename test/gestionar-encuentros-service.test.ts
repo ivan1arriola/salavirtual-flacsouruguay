@@ -152,7 +152,7 @@ describe("encuentro migrado con Meet histórico y Zoom activo", () => {
         update: vi.fn()
       },
       cuentaProveedor: {
-        findUnique: vi.fn().mockResolvedValue({ id: "zoom-host-a", prioridad: 1, limiteConcurrente: 5 })
+        findUnique: vi.fn().mockResolvedValue({ id: "zoom-host-a", prioridad: 1, limiteConcurrente: 2 })
       },
       reunionZoomObservada: { findMany: vi.fn().mockResolvedValue([]) },
       eventoProveedor: {
@@ -189,22 +189,25 @@ describe("encuentro migrado con Meet histórico y Zoom activo", () => {
     expect(tx.instanciaSala.count.mock.calls[0][0].where.estado).toEqual({ in: ["PROGRAMADA", "EN_CURSO"] });
   });
 
-  it("rechaza reprogramar si el host Zoom (capacidad 1) está ocupado por un EN_CURSO", async () => {
+  it.each([1, 2])("reprograma con un cupo libre y rechaza con %i reservas si se agota", async (ocupadas) => {
     const tx = crearTx();
-    tx.eventoProveedor.findMany.mockResolvedValue([
-      {
+    tx.eventoProveedor.findMany.mockResolvedValue(
+      Array.from({ length: ocupadas }, () => ({
         cuentaProveedorId: "zoom-host-a",
         instancia: { inicioProgramadoAt: inicio, finProgramadoAt: fin }
-      }
-    ]);
-    await expect(
-      actualizarEncuentro(dbCon(tx), actor, "sol-1", "inst-1", {
-        accion: "EDITAR_FECHA",
-        inicio,
-        fin
-      })
-    ).rejects.toThrow("límite");
-    expect(tx.eventoProveedor.update).not.toHaveBeenCalled();
+      }))
+    );
+    const resultado = actualizarEncuentro(dbCon(tx), actor, "sol-1", "inst-1", {
+      accion: "EDITAR_FECHA",
+      inicio,
+      fin
+    });
+    if (ocupadas === 1) {
+      await expect(resultado).resolves.toEqual({ eventoProveedorIds: ["ev-zoom"] });
+    } else {
+      await expect(resultado).rejects.toThrow("alcanz");
+      expect(tx.eventoProveedor.update).not.toHaveBeenCalled();
+    }
   });
 
   it("cambio de asistencia opera sobre el evento Zoom", async () => {

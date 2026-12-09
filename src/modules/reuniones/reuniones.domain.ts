@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { RolUsuario } from "../usuarios/roles";
-import { pertenecenAlMismoDia } from "./periodos.domain";
+import { hayPeriodosSuperpuestos, pertenecenAlMismoDia } from "./periodos.domain";
 import { ANTICIPACION_VIRTUAL_MINUTOS, MARGEN_ASISTENCIA_MINUTOS } from "./horarios-asistencia.domain";
 
 export type FechaReunion = Readonly<{ inicioProgramadoAt: Date }>;
@@ -72,6 +72,13 @@ export const crearReunionesSchema = z
             path: ["hostEmail"]
           });
         }
+      }
+      if (hayPeriodosSuperpuestos(instancias)) {
+        context.addIssue({
+          code: "custom",
+          message: "La serie no puede tener encuentros superpuestos.",
+          path: ["instancias"]
+        });
       }
       if (esTimezoneIanaValida(timezone)) {
         instancias.forEach(({ inicio, fin }, index) => {

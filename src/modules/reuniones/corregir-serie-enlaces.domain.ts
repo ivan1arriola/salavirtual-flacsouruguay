@@ -1,3 +1,4 @@
+import { hayPeriodosSuperpuestos } from "./periodos.domain";
 import { elegirCuentaHostParaPeriodos } from "./encuentros.domain";
 
 export type EncuentroSerieParaCorregir = Readonly<{
@@ -66,7 +67,7 @@ export function planificarCorreccionSerie(
       .filter(({ calendarId, calendarEventId }) => !calendarId || !calendarEventId)
       .map(({ instanciaId }) => instanciaId)
   };
-  if (vigentes.length === 0) {
+  if (vigentes.length === 0 || hayPeriodosSuperpuestos(vigentes)) {
     return { ...base, estado: "REVISAR", hostId: null };
   }
 

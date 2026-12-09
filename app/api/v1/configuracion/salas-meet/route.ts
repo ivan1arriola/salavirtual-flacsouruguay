@@ -28,7 +28,7 @@ const createSchema = hostFields
   .extend({
     password: passwordSchema.optional()
   })
-  .superRefine(({ proveedorTipo, password, limiteConcurrente }, context) => {
+  .superRefine(({ proveedorTipo, password }, context) => {
     if (proveedorTipo === "GOOGLE_MEET" && !password) {
       context.addIssue({
         code: "custom",
@@ -43,30 +43,13 @@ const createSchema = hostFields
         message: "Las salas Zoom usan el OAuth institucional y no necesitan contraseña individual."
       });
     }
-    if (proveedorTipo === "ZOOM" && limiteConcurrente !== 1) {
-      context.addIssue({
-        code: "custom",
-        path: ["limiteConcurrente"],
-        message: "Cada cuenta Zoom admite una sola reunión simultánea."
-      });
-    }
   });
 
-const updateSchema = hostFields
-  .extend({
-    id: z.string().min(1),
-    password: z.union([z.literal(""), passwordSchema]).optional(),
-    notificarCambioPassword: z.boolean().default(true)
-  })
-  .superRefine(({ proveedorTipo, limiteConcurrente }, context) => {
-    if (proveedorTipo === "ZOOM" && limiteConcurrente !== 1) {
-      context.addIssue({
-        code: "custom",
-        path: ["limiteConcurrente"],
-        message: "Cada cuenta Zoom admite una sola reunión simultánea."
-      });
-    }
-  });
+const updateSchema = hostFields.extend({
+  id: z.string().min(1),
+  password: z.union([z.literal(""), passwordSchema]).optional(),
+  notificarCambioPassword: z.boolean().default(true)
+});
 
 /**
  * Las cuentas Zoom vienen del grupo elegido: acá solo se editan `prioridad` y `activa`.
@@ -78,17 +61,9 @@ const zoomUpdateSchema = z
     proveedorTipo: z.literal("ZOOM"),
     prioridad: hostFields.shape.prioridad,
     activa: hostFields.shape.activa,
-    limiteConcurrente: hostFields.shape.limiteConcurrente.optional(),
     password: z.string().optional()
   })
-  .superRefine(({ limiteConcurrente, password }, context) => {
-    if (limiteConcurrente !== undefined && limiteConcurrente !== 1) {
-      context.addIssue({
-        code: "custom",
-        path: ["limiteConcurrente"],
-        message: "Cada cuenta Zoom admite una sola reunión simultánea."
-      });
-    }
+  .superRefine(({ password }, context) => {
     if (password?.trim()) {
       context.addIssue({
         code: "custom",

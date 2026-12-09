@@ -93,6 +93,7 @@ function crearEscenario(
     cuentaProveedor: {
       findMany: vi.fn(async () => [{ id: "h1", prioridad: 1, limiteConcurrente: 1 }])
     },
+    reunionZoomObservada: { findMany: vi.fn(async () => []) },
     eventoProveedor: {
       findMany: vi.fn(async () => []),
       findUnique: vi.fn(async ({ where }: any) => eventos.find((e) => e.id === where.id) ?? null),

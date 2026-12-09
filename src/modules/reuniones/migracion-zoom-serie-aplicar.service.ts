@@ -1,3 +1,4 @@
+import { reservasZoomExternas } from "@/src/modules/operaciones/zoom-agenda-observada.service";
 import type { Prisma } from "@prisma/client";
 import { ForbiddenApiError, ValidationApiError } from "@/src/lib/http/api-error";
 import { prepararCambioEnlaceCalendarZoom } from "./migracion-zoom-calendar.domain";
@@ -200,11 +201,11 @@ async function prepararBajoBloqueo(
       where: {
         proveedor: { tipo: "ZOOM" },
         cuentaProveedorId: { not: null },
-        instanciaSalaId: { notIn: ids },
         instancia: { estado: { in: ["PROGRAMADA", "EN_CURSO"] }, finProgramadoAt: { gt: ahora } }
       },
       select: {
         cuentaProveedorId: true,
+        instanciaSalaId: true,
         instancia: { select: { inicioProgramadoAt: true, finProgramadoAt: true } }
       }
     });
@@ -236,12 +237,22 @@ async function prepararBajoBloqueo(
       ahora,
       margenSeguridadHoras: MARGEN_SEGURIDAD_HORAS_APLICAR,
       series: [serieParaPlan],
-      hosts: hosts.map((host) => ({ ...host, limiteConcurrente: 1 })),
-      reservasZoom: reservas.flatMap(({ cuentaProveedorId, instancia }) =>
-        cuentaProveedorId
-          ? [{ cuentaProveedorId, inicio: instancia.inicioProgramadoAt, fin: instancia.finProgramadoAt }]
-          : []
-      )
+      hosts,
+      reservasZoom: [
+        ...reservas.flatMap(({ cuentaProveedorId, instanciaSalaId, instancia }) =>
+          cuentaProveedorId
+            ? [
+                {
+                  cuentaProveedorId,
+                  instanciaId: instanciaSalaId,
+                  inicio: instancia.inicioProgramadoAt,
+                  fin: instancia.finProgramadoAt
+                }
+              ]
+            : []
+        ),
+        ...(await reservasZoomExternas(tx, { cuentaIds: hosts.map(({ id }) => id), desde: ahora }, ahora))
+      ]
     });
     const todasLasInstanciaIds = ids;
     const vacia = {

@@ -40,15 +40,18 @@ describe("planificarMigracionZoom", () => {
     ]);
   });
 
-  it("ignora una capacidad mayor configurada por error para una cuenta Zoom", () => {
+  it("asigna dos reuniones simultáneas y deriva la tercera a otro anfitrión", () => {
     const result = planificarMigracionZoom({
       ahora: now,
       margenSeguridadHoras: 24,
-      candidatos: [candidate("a"), candidate("b")],
-      hosts: [{ id: "sala01", prioridad: 1, limiteConcurrente: 5 }],
-      reservasZoom: []
+      candidatos: [candidate("a"), candidate("b"), candidate("c"), candidate("d")],
+      hosts: [
+        { id: "sala01", prioridad: 1, limiteConcurrente: 2 },
+        { id: "sala02", prioridad: 2, limiteConcurrente: 2 }
+      ],
+      reservasZoom: [{ cuentaProveedorId: "sala02", inicio: start, fin: end }]
     });
-    expect(result.map(({ estado }) => estado)).toEqual(["MIGRABLE", "SIN_SALA"]);
+    expect(result.map(({ hostId }) => hostId)).toEqual(["sala01", "sala01", "sala02", null]);
   });
 
   it("bloquea los encuentros de una serie con varios encuentros futuros y no consume sala", () => {

@@ -82,6 +82,9 @@ function entorno(
   const escrituras = vi.fn(async (..._args: unknown[]) => ({ count: 1 }));
   const reclamos = vi.fn(async (..._args: unknown[]) => ({ count: opciones.reclamoOcupado ? 0 : 1 }));
   const db = {
+    cuentaProveedor: {
+      findUnique: async () => ({ id: "c1", prioridad: 1, limiteConcurrente: 2 })
+    },
     reunionZoomObservada: {
       findMany: async () => opciones.observadas ?? [fila(obs("o1", "100", h(20, 15)))],
       update: escrituras,

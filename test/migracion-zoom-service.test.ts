@@ -229,6 +229,7 @@ describe("vista previa de migración a Zoom", () => {
           }
         ])
       },
+      reunionZoomObservada: { findMany: vi.fn(async () => []) },
       eventoProveedor: { findMany: vi.fn(async () => []), update: write, create: write },
       auditoria: { create: write },
       $transaction: write

@@ -255,6 +255,35 @@ describe("crearReuniones - cohosts e invitados", () => {
       }
     });
 
+    it.each([1, 2])("valida el cupo de Zoom al crear con %i reservas simultaneas", async (ocupadas) => {
+      const { db, tx, createdEventos } = createMockDb();
+      tx.cuentaProveedor.findMany.mockResolvedValue([{ id: "sala-01", prioridad: 1, limiteConcurrente: 2 }]);
+      const { inicio, fin } = dia(1);
+      tx.eventoProveedor.findMany.mockResolvedValue(
+        Array.from({ length: ocupadas }, () => ({
+          cuentaProveedorId: "sala-01",
+          instancia: { inicioProgramadoAt: inicio, finProgramadoAt: fin }
+        }))
+      );
+
+      const resultado = crearReuniones(db as never, admin, input(1));
+      if (ocupadas === 1) {
+        await resultado;
+        expect(createdEventos[0]).toMatchObject({ cuentaProveedorId: "sala-01" });
+      } else {
+        await expect(resultado).rejects.toMatchObject({ status: 409 });
+        expect(createdEventos).toHaveLength(0);
+      }
+    });
+
+    it("rechaza encuentros que comparten enlace y coinciden en horario", async () => {
+      const { db, createdEventos } = createMockDb();
+      await expect(
+        crearReuniones(db as never, admin, { ...input(2), instancias: [dia(1), dia(1)] })
+      ).rejects.toThrow("La serie no puede tener encuentros superpuestos.");
+      expect(createdEventos).toHaveLength(0);
+    });
+
     it("siempre crea una sola reunión y todos los encuentros la comparten con la misma sala", async () => {
       const { db, tx, createdEventos } = createMockDb();
       await crearReuniones(db as never, admin, input(3));

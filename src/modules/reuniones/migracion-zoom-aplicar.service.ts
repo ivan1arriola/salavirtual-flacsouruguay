@@ -1,3 +1,4 @@
+import { reservasZoomExternas } from "@/src/modules/operaciones/zoom-agenda-observada.service";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { ForbiddenApiError, ValidationApiError } from "@/src/lib/http/api-error";
 import { seleccionarEventoProveedorActivo } from "./evento-proveedor-activo.domain";
@@ -238,10 +239,15 @@ async function prepararBajoBloqueo(
     const [fila] = planificarMigracionZoom({
       ahora,
       margenSeguridadHoras: MARGEN_SEGURIDAD_HORAS_APLICAR,
-      hosts: hosts.map((host) => ({ ...host, limiteConcurrente: 1 })),
-      reservasZoom: reservas.flatMap(({ cuentaProveedorId, instancia: i }) =>
-        cuentaProveedorId ? [{ cuentaProveedorId, inicio: i.inicioProgramadoAt, fin: i.finProgramadoAt }] : []
-      ),
+      hosts,
+      reservasZoom: [
+        ...reservas.flatMap(({ cuentaProveedorId, instancia: i }) =>
+          cuentaProveedorId
+            ? [{ cuentaProveedorId, inicio: i.inicioProgramadoAt, fin: i.finProgramadoAt }]
+            : []
+        ),
+        ...(await reservasZoomExternas(tx, { cuentaIds: hosts.map(({ id }) => id), desde: ahora }, ahora))
+      ],
       candidatos: [
         {
           id: instancia.id,

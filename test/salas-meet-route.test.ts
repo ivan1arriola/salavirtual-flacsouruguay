@@ -241,7 +241,7 @@ describe("edición de cuentas Zoom", () => {
     expect(state.updated[0].data).toEqual({ prioridad: 7, activa: true });
   });
 
-  it("editar una cuenta Zoom sigue rechazando dos reuniones simultáneas o una contraseña", async () => {
+  it("editar una cuenta Zoom conserva la capacidad y rechaza una contraseña", async () => {
     const dosReuniones = (await PUT(
       request({ ...base, id: "zoom-1", proveedorTipo: "ZOOM", limiteConcurrente: 2 }, "PUT")
     )) as any;
@@ -249,9 +249,10 @@ describe("edición de cuentas Zoom", () => {
       request({ ...base, id: "zoom-1", proveedorTipo: "ZOOM", password: "clave-secreta" }, "PUT")
     )) as any;
 
-    expect(dosReuniones.status).toBe(400);
+    expect(dosReuniones.status).toBe(200);
     expect(conPassword.status).toBe(400);
-    expect(state.updated).toHaveLength(0);
+    expect(state.updated).toHaveLength(1);
+    expect(state.updated[0].data).not.toHaveProperty("limiteConcurrente");
   });
 
   it("no se puede editar una cuenta Zoom como si fuera Meet", async () => {
