@@ -46,7 +46,7 @@ Las credenciales de Zoom y Google siguen en el mecanismo de configuración exist
 ## Operación
 
 El worker es un bundle Node (`zoom-archivos-worker.cjs`) dentro de cada release, ejecutado por la unidad
-systemd `salavirtual-zoom-archivos`. **La unidad no se habilita sola**: `deploy.sh` solo la reinicia si un
+systemd `salavirtual-zoom-archivos`. **La unidad no se habilita sola**: el despliegue solo la reinicia si un
 administrador la habilitó. Para una ejecución puntual: `zoom-archivos-worker.cjs --once` (un ciclo de
 mantenimiento y vaciado de la cola; los archivos que el barrido descubre durante ese ciclo se procesan en la
 ejecución siguiente).

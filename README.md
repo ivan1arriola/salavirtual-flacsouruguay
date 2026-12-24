@@ -66,7 +66,7 @@ Google Workspace, Zoom y Amazon SES se administran desde **Configuración**. Zoo
 
 **CI · Sala Virtual** se ejecuta en los PR y pushes a `main`. Comprueba scripts Bash, esquema Prisma, TypeScript, ESLint, Prettier, Knip, Dependency Cruiser, pruebas, cobertura, auditoría de dependencias, build y PostgreSQL integrado. El gate final requiere que todas las verificaciones aprueben.
 
-Un CI exitoso de un **push a `main`** habilita **Deploy · EC2**. El despliegue usa OIDC para credenciales temporales de AWS y SSM para ejecutar el release en EC2. Un CI de PR no despliega. La aplicación y el worker de archivos Zoom son servicios separados; el worker solo se reinicia si su unidad fue habilitada.
+Un CI exitoso de un **push a `main`** habilita **Deploy · EC2**. Descarga el paquete que probó el CI, usa OIDC para obtener credenciales temporales de AWS y SSM para activarlo en EC2. Ver [Despliegue por artefactos](docs/despliegue-artefactos.md). Un CI de PR no despliega. La aplicación y el worker de archivos Zoom son servicios separados; el worker solo se reinicia si su unidad fue habilitada.
 
 Para recuperar grabaciones históricas de Zoom, comenzá con un dry run de un período explícito:
 
@@ -86,4 +86,5 @@ Los archivos disponibles dependen de la retención y permisos de Zoom. El proced
 - [Correo con Amazon SES](docs/configuracion-amazon-ses.md)
 - [Instructivo para docentes](docs/instructivo-docentes.md)
 - [Instructivo para asistentes](docs/instructivo-asistentes.md)
+- [Despliegue por artefactos](docs/despliegue-artefactos.md)
 - [Infraestructura EC2](infra/ec2/)

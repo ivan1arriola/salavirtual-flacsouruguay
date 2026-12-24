@@ -593,7 +593,6 @@ Producción utiliza EC2.
 Rutas principales:
 
 ```text
-/srv/apps/salavirtual-flacso/source
 /srv/apps/salavirtual-flacso/current
 /srv/apps/salavirtual-flacso/releases
 /srv/apps/salavirtual-flacso/shared/.env.production
@@ -617,30 +616,28 @@ Healthcheck:
 http://127.0.0.1:3101/api/health
 ```
 
-El despliegue actual:
+El despliegue actual (detalle en `docs/despliegue-artefactos.md`):
 
-1. obtiene el SHA aprobado;
-2. actualiza el checkout de `main`;
-3. instala dependencias;
-4. ejecuta build;
-5. prepara un release inmutable;
-6. ejecuta `prisma migrate deploy`;
-7. cambia el symlink `current`;
-8. reinicia `salavirtual.service`;
-9. ejecuta healthcheck;
-10. hace rollback al release anterior si el healthcheck falla.
+1. el CI de `main` compila, prueba y guarda un artefacto por commit;
+2. GitHub Actions lo sube a S3 e invoca el documento SSM `FlacsoSalaVirtualDeploy`;
+3. `/usr/local/sbin/flacso-deploy-salavirtual` verifica el checksum y extrae el release;
+4. ejecuta `prisma migrate deploy`;
+5. cambia el symlink `current` y reinicia `salavirtual.service`;
+6. ejecuta healthcheck y vuelve al release anterior si falla.
+
+El servidor no compila ni usa Git. Un cambio en `infra/ec2/` no se instala con el despliegue: requiere `instalar.sh`.
 
 No modificar manualmente archivos dentro de un release activo como solución permanente.
 
 Los cambios deben venir del repositorio y del flujo de despliegue salvo emergencia explícita.
 
-Para desplegar localmente mediante SSH a `servidor-flacso` replicando GitHub Actions:
+Publicar en `main` despliega solo cuando el CI termina bien. Además:
 
 ```bash
-npm run deploy         # CI local + Git check + Deploy SSH
-npm run deploy:quick   # Deploy SSH sin repetir CI local
-npm run deploy:status  # Comprobar estado y healthcheck
-npm run deploy:rollback # Rollback al release previo
+npm run ci:local                    # Validaciones antes de publicar
+npm run deploy                      # Repetir el despliegue de main
+npm run deploy:status               # Release activo, salud y servicios
+npm run deploy:rollback -- <sha>    # Volver a un release; no revierte migraciones
 ```
 
 ## Diagnóstico en producción
