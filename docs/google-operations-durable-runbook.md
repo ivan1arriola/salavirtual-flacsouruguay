@@ -26,7 +26,7 @@ Todos los intentos tienen clave SHA-256 estable, índice único en PostgreSQL y 
 
 ## Alertas
 
-El timer `salavirtual-ops-health.timer` sigue ejecutándose cada 15 minutos. Invoca `infra/ec2/check-google-ops-health.sh`, que consulta la API local con `CRON_SECRET`.
+El timer `salavirtual-ops-health.timer` sigue ejecutándose cada 15 minutos. Invoca `/usr/local/libexec/flacso/check-google-ops-health.sh` (copia administrada de `infra/ec2/check-google-ops-health.sh`), que consulta la API local con `CRON_SECRET`.
 
 Para alertas externas, **opcionalmente** configurar el secreto en `/srv/apps/salavirtual-flacso/shared/.env.production`:
 

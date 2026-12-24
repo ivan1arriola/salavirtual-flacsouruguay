@@ -4,10 +4,10 @@ Esta fase no modifica datos de producción ni afirma que una CI exitosa valide i
 
 ## Comprobación automatizada de solo lectura
 
-En el servidor EC2, con permisos para consultar systemd:
+En el servidor EC2, sin `sudo`:
 
 ```bash
-sudo bash /srv/apps/salavirtual-flacso/source/scripts/verify-postdeploy.sh 954fe717ca89f07b3d345079b8a912ba0d001771
+bash /srv/apps/salavirtual-flacso/current/sistema/verify-postdeploy.sh 954fe717ca89f07b3d345079b8a912ba0d001771
 ```
 
 El script comprueba: release activo, SHA exacto, servicio web, respuesta saludable de PostgreSQL y tres timers habilitados y activos. No imprime secretos ni ejecuta mutaciones de datos. No verifica que los timers hayan ejecutado trabajos satisfactoriamente.

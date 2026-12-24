@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Despliega, revierte o consulta Sala Virtual mediante el script fijo del servidor.",
+  "parameters": {
+    "Action": {
+      "type": "String",
+      "description": "Operación.",
+      "allowedValues": ["deploy", "rollback", "status"],
+      "interpolationType": "ENV_VAR"
+    },
+    "Sha": {
+      "type": "String",
+      "description": "Commit completo.",
+      "allowedPattern": "^[0-9a-f]{40}$",
+      "default": "0000000000000000000000000000000000000000",
+      "interpolationType": "ENV_VAR"
+    },
+    "Sha256": {
+      "type": "String",
+      "description": "SHA-256 del artefacto.",
+      "allowedPattern": "^[0-9a-f]{64}$",
+      "default": "0000000000000000000000000000000000000000000000000000000000000000",
+      "interpolationType": "ENV_VAR"
+    },
+    "ArtifactUrl": {
+      "type": "String",
+      "description": "URL prefirmada del artefacto en S3.",
+      "allowedPattern": "^https://flacso-deploy-artifacts-577638382865\\.s3\\.us-east-1\\.amazonaws\\.com/salavirtual/[0-9a-f]{40}\\.tar\\.gz\\?[A-Za-z0-9%&=._~/+-]+$",
+      "default": "https://flacso-deploy-artifacts-577638382865.s3.us-east-1.amazonaws.com/salavirtual/0000000000000000000000000000000000000000.tar.gz?x=0",
+      "interpolationType": "ENV_VAR"
+    }
+  },
+  "mainSteps": [
+    {
+      "action": "aws:runShellScript",
+      "name": "deploySalaVirtual",
+      "precondition": { "StringEquals": ["platformType", "Linux"] },
+      "inputs": {
+        "timeoutSeconds": "1200",
+        "runCommand": [
+          "exec /usr/local/sbin/flacso-deploy-salavirtual \"$SSM_Action\" \"$SSM_Sha\" \"$SSM_Sha256\" \"$SSM_ArtifactUrl\""
+        ]
+      }
+    }
+  ]
+}

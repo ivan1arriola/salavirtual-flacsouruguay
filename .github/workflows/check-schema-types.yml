@@ -26,6 +26,8 @@ jobs:
             echo "Verificando: $script"
             bash -n "$script"
           done
+      - name: Probar el script de despliegue del servidor
+        run: bash test/deploy-salavirtual.test.sh
 
   schema:
     name: "Esquema Prisma"

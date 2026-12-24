@@ -1,5 +1,7 @@
 # Despliegue de Sala Virtual en EC2
 
+> El procedimiento vigente está en [Despliegue por artefactos](despliegue-artefactos.md). Este documento conserva la preparación inicial del servidor y la migración desde Vercel.
+
 ## Objetivo
 
 Migrar `https://salavirtual.flacso.edu.uy` desde Vercel a una instancia EC2 sin cambiar el dominio público ni mezclar en el mismo corte la migración de la base de datos.
@@ -105,29 +107,9 @@ Agregar al vhost de `salavirtual.flacso.edu.uy` las directivas de `infra/ec2/apa
 
 Antes del cambio DNS, Apache puede configurarse y probarse localmente sin afectar Vercel.
 
-## 4. Configurar GitHub Actions
+## 4 y 5. Primer despliegue
 
-Crear estos secretos del repositorio:
-
-- `EC2_HOST`: IP pública o hostname de la instancia.
-- `EC2_USER`: usuario SSH con `sudo` para gestionar `/srv/apps/salavirtual-flacso` y `systemd`.
-- `EC2_SSH_PRIVATE_KEY`: clave privada de despliegue.
-
-El workflow `Deploy · EC2` es manual durante la migración para impedir un corte accidental.
-
-## 5. Primer despliegue
-
-Ejecutar manualmente el workflow `Deploy · EC2` sobre `main` después de fusionar la preparación EC2.
-
-El workflow:
-
-1. compila el proyecto con Node 24;
-2. genera el build `standalone` de Next.js;
-3. crea un release identificado por SHA;
-4. lo copia a EC2;
-5. actualiza el symlink `current`;
-6. reinicia `salavirtual.service`;
-7. exige que `http://127.0.0.1:3101/api/health` responda correctamente y que PostgreSQL sea accesible.
+Ver [Despliegue por artefactos](despliegue-artefactos.md).
 
 Comprobaciones manuales en EC2:
 
@@ -200,47 +182,9 @@ Cuando EC2 esté validado:
 
 ## 10. Rollback de aplicación
 
-Los releases son inmutables. Para volver al anterior:
-
-```bash
-ls -1 /srv/apps/salavirtual-flacso/releases
-sudo ln -sfn /srv/apps/salavirtual-flacso/releases/<SHA_ANTERIOR> \
-  /srv/apps/salavirtual-flacso/current
-sudo systemctl restart salavirtual.service
-curl -fsS http://127.0.0.1:3101/api/health
-```
+`npm run deploy:rollback -- <sha>`. Detalles en [Despliegue por artefactos](despliegue-artefactos.md).
 
 Si el problema aparece después del cambio DNS y EC2 no puede recuperarse rápidamente, el rollback de infraestructura consiste en volver temporalmente el DNS al destino de Vercel mientras el proyecto siga disponible allí.
-
-## 11. Despliegue local alternativo vía SSH (`servidor-flacso`)
-
-Para desplegar directamente desde la máquina de desarrollo sin depender de GitHub Actions o AWS SSM:
-
-```bash
-# Flujo recomendado (ejecuta CI local, comprueba git y despliega vía SSH):
-npm run deploy
-
-# Despliegue rápido (omite suite de CI local si ya fue ejecutada):
-npm run deploy:quick
-
-# Consultar release activo, salud y estado de salavirtual.service:
-npm run deploy:status
-
-# Rollback al release inmediatamente anterior en el servidor:
-npm run deploy:rollback
-
-# Ejecutar únicamente la suite de validaciones locales (CI):
-npm run ci:local
-```
-
-El script `scripts/deploy-ec2.sh`:
-
-1. Comprueba la conexión SSH a `servidor-flacso`.
-2. Verifica que el árbol de Git esté limpio y en rama `main`.
-3. Valida que el commit a desplegar esté en `origin/main` (ofrece hacer `git push origin main` si falta).
-4. Ejecuta las validaciones de CI (`schema`, `Prisma`, `TypeScript`, `Vitest`, `npm audit`, `build`).
-5. Conecta por SSH y ejecuta `deploy.sh` en `/srv/apps/salavirtual-flacso/source`.
-6. Verifica el healthcheck en tiempo real.
 
 ## Reuniones de Zoom compartidas por serie
 
@@ -248,7 +192,7 @@ Todos los encuentros de una serie en Zoom comparten una sola reunión (un solo e
 
 Requisito del primer despliegue con este cambio: no puede quedar ninguna versión anterior del worker en ejecución. Una versión vieja procesaría un `CANCELAR` sobre un evento con reunión compartida y borraría la reunión que usan los demás encuentros. Orden obligatorio:
 
-1. Detener el worker anterior y desplegar app y worker juntos con `deploy.sh`.
+1. Detener el worker anterior y desplegar app y worker juntos (viajan en el mismo release).
 2. Comprobar que solo corre la versión nueva del worker.
 3. Probar una serie nueva de 3 encuentros: deben tener el mismo enlace; cancelar uno no debe borrar la reunión; cancelar el último sí.
 4. Recién entonces usar la migración de Meet a Zoom por serie y la corrección de series que ya tienen enlaces distintos.

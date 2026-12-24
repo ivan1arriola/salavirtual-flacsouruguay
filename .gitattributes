@@ -1,0 +1,4 @@
+# Se ejecutan o instalan en Linux: un CRLF los rompe aunque se copien desde Windows.
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf

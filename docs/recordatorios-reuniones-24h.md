@@ -41,9 +41,9 @@ Tras desplegar el código y aplicar la migración Prisma, Administración debe
 instalar y activar el timer en la instancia EC2:
 
 ```bash
-SRC=/srv/apps/salavirtual-flacso/source
-sudo install -m 0644 "$SRC/infra/ec2/salavirtual-reminders-24h.service" /etc/systemd/system/salavirtual-reminders-24h.service
-sudo install -m 0644 "$SRC/infra/ec2/salavirtual-reminders-24h.timer" /etc/systemd/system/salavirtual-reminders-24h.timer
+# Desde una copia de infra/ec2 de un commit revisado
+sudo install -m 0644 salavirtual-reminders-24h.service /etc/systemd/system/salavirtual-reminders-24h.service
+sudo install -m 0644 salavirtual-reminders-24h.timer /etc/systemd/system/salavirtual-reminders-24h.timer
 sudo systemctl daemon-reload
 sudo systemctl enable --now salavirtual-reminders-24h.timer
 sudo systemctl list-timers --all | grep salavirtual-reminders
