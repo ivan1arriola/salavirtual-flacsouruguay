@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Sala Virtual FLACSO - rol OIDC de GitHub y registros del despliegue.
+Parameters:
+  InstanceId: { Type: String, Default: i-076bdbb899b710abe }
+  BucketName: { Type: String, Default: flacso-deploy-artifacts-577638382865 }
+  DocumentName: { Type: String, Default: FlacsoSalaVirtualDeploy }
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: FlacsoSalaVirtualGitHubDeploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                # Solo jobs del entorno production, que en GitHub acepta únicamente la rama main.
+                "token.actions.githubusercontent.com:sub": "repo:ivan1arriola@83203492/salavirtual-flacsouruguay@1317784661:environment:production"
+      Policies:
+        - PolicyName: DeploySalaVirtual
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: PublishOwnArtifact
+                Effect: Allow
+                # GetObject hace falta para firmar la URL que descarga el servidor.
+                Action: [s3:PutObject, s3:GetObject]
+                Resource: !Sub "arn:aws:s3:::${BucketName}/salavirtual/*"
+              - Sid: RunOwnDocument
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:document/${DocumentName}"
+                  - !Sub "arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/${InstanceId}"
+              - Sid: ReadCommandResult
+                Effect: Allow
+                # Esta acción de lectura no admite restricción por recurso.
+                Action: ssm:GetCommandInvocation
+                Resource: "*"
+                Condition: { StringEquals: { "aws:RequestedRegion": !Ref "AWS::Region" } }
+              - Sid: DenyGenericExecution
+                Effect: Deny
+                Action: ssm:SendCommand
+                Resource: "arn:aws:ssm:*::document/*"
+              - Sid: DenyPrivilegeChanges
+                Effect: Deny
+                Action:
+                  [
+                    iam:*,
+                    ssm:StartSession,
+                    ssm:CreateDocument,
+                    "ssm:UpdateDocument*",
+                    ssm:ModifyDocumentPermission
+                  ]
+                Resource: "*"
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /flacso/deploy/salavirtual
+      RetentionInDays: 90
+Outputs:
+  RoleArn: { Value: !GetAtt DeployRole.Arn }

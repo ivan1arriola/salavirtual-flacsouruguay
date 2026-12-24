@@ -1,5 +1,5 @@
 name: "Deploy · EC2"
-run-name: "Deploy EC2 · ${{ github.event.workflow_run.head_sha || github.sha }}"
+run-name: "Deploy EC2 · ${{ inputs.accion || 'deploy' }} · ${{ inputs.id || github.event.workflow_run.head_sha }}"
 
 on:
   workflow_run:
@@ -7,111 +7,213 @@ on:
       - "CI · Sala Virtual"
     types:
       - completed
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "Operación"
+        type: choice
+        options: [deploy, rollback, status]
+        default: deploy
+      sha:
+        description: "Commit completo (obligatorio para rollback; vacío usa la punta de main)"
+        type: string
+        default: ""
+      id:
+        description: "Identificador que usa npm run deploy"
+        type: string
+        default: ""
 
-concurrency:
-  group: deploy-ec2-production
-  cancel-in-progress: false
-
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
-  deploy:
-    name: "Deploy production"
+  ci-fallido:
+    name: "Avisar CI fallido"
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: "Avisar por Telegram"
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          USER_TELEGRAM_ID: ${{ secrets.USER_TELEGRAM_ID }}
+          RESULTADO: ci-fallido
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          URL_EJECUCION: ${{ github.event.workflow_run.html_url }}
+        run: bash scripts/notificar-telegram.sh
+
+  deploy:
+    name: "Deploy production"
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: production
+    # A nivel de job: GitHub conserva una sola ejecución en espera, y el CI de un PR no debe desplazarla.
+    concurrency:
+      group: deploy-ec2-${{ inputs.accion == 'status' && 'status' || 'production' }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
     env:
       AWS_REGION: us-east-1
-      AWS_ROLE_ARN: arn:aws:iam::577638382865:role/GitHubActionsSalaVirtualDeploy
       INSTANCE_ID: i-076bdbb899b710abe
-      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BUCKET: flacso-deploy-artifacts-577638382865
+      ACCION: ${{ inputs.accion || 'deploy' }}
+      GH_TOKEN: ${{ github.token }}
 
     steps:
-      - name: "Credenciales AWS por OIDC"
-        uses: aws-actions/configure-aws-credentials@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: "Resolver commit y ejecución de CI"
+        id: objetivo
+        env:
+          SHA_PEDIDO: ${{ github.event.workflow_run.head_sha || inputs.sha }}
+          RUN_CI: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          echo "inicio=$(date +%s)" >> "$GITHUB_OUTPUT"
+          punta="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          sha="${SHA_PEDIDO:-$punta}"
+          [[ "$ACCION" != status ]] || sha=0000000000000000000000000000000000000000
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::SHA inválido"; exit 1; }
+          if [[ "$ACCION" == rollback && -z "$SHA_PEDIDO" ]]; then
+            echo "::error::El rollback necesita un SHA"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          [[ "$ACCION" == status ]] || {
+            titulo="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.commit.message | split("\n")[0]')"
+            echo "titulo=${titulo:0:200}" >> "$GITHUB_OUTPUT"
+          }
+          if [[ "$ACCION" == deploy ]]; then
+            if [[ "$sha" != "$punta" ]]; then
+              echo "::notice::$sha ya no es la punta de main ($punta). No se despliega."
+              echo "obsoleto=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            run_ci="${RUN_CI:-$(gh run list --repo "$GITHUB_REPOSITORY" --workflow test-coverage.yml --commit "$sha" \
+              --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')}"
+            [[ -n "$run_ci" ]] || { echo "::error::El commit $sha no tiene un CI exitoso en main"; exit 1; }
+            echo "run_ci=$run_ci" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "Descargar el artefacto que aprobó el CI"
+        if: env.ACCION == 'deploy' && steps.objetivo.outputs.obsoleto != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release-${{ steps.objetivo.outputs.sha }}
+          path: artefacto
+          run-id: ${{ steps.objetivo.outputs.run_ci }}
+          github-token: ${{ github.token }}
+
+      - name: "Credenciales AWS por OIDC"
+        if: steps.objetivo.outputs.obsoleto != 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          role-to-assume: arn:aws:iam::577638382865:role/FlacsoSalaVirtualGitHubDeploy
           aws-region: ${{ env.AWS_REGION }}
           allowed-account-ids: "577638382865"
           role-session-name: salavirtual-${{ github.run_id }}
 
-      - name: "Enviar deploy por SSM"
-        id: ssm
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          remote_command="SRC=/srv/apps/salavirtual-flacso/source; sudo -u ubuntu -H env PATH=/usr/bin:/bin:/usr/sbin:/sbin git -C \"\$SRC\" fetch --prune origin main && sudo -u ubuntu -H env PATH=/usr/bin:/bin:/usr/sbin:/sbin git -C \"\$SRC\" checkout -f main && sudo -u ubuntu -H env PATH=/usr/bin:/bin:/usr/sbin:/sbin git -C \"\$SRC\" reset --hard '${DEPLOY_SHA}' && sudo /bin/bash \"\$SRC/infra/ec2/deploy.sh\" '${DEPLOY_SHA}'"
-
-          jq -n --arg command "$remote_command" '{commands:[$command]}' > /tmp/ssm-params.json
-
-          command_id="$(aws ssm send-command \
-            --region "$AWS_REGION" \
-            --instance-ids "$INSTANCE_ID" \
-            --document-name AWS-RunShellScript \
-            --comment "Sala Virtual deploy ${DEPLOY_SHA}" \
-            --parameters file:///tmp/ssm-params.json \
-            --query 'Command.CommandId' \
-            --output text)"
-
-          echo "command_id=$command_id" >> "$GITHUB_OUTPUT"
-          echo "SSM CommandId: $command_id"
-
-      - name: "Esperar resultado y mostrar logs"
-        shell: bash
+      - name: "Publicar en S3"
+        id: s3
+        if: env.ACCION == 'deploy' && steps.objetivo.outputs.obsoleto != 'true'
         env:
-          COMMAND_ID: ${{ steps.ssm.outputs.command_id }}
+          SHA: ${{ steps.objetivo.outputs.sha }}
         run: |
           set -euo pipefail
+          cd artefacto
+          sha256sum -c "$SHA.tar.gz.sha256"
+          destino="s3://$BUCKET/salavirtual/$SHA.tar.gz"
+          aws s3 cp "$SHA.tar.gz" "$destino" --only-show-errors
+          url="$(aws s3 presign "$destino" --expires-in 900 --region "$AWS_REGION")"
+          echo "::add-mask::$url"
+          [[ "$url" == "https://$BUCKET.s3.$AWS_REGION.amazonaws.com/salavirtual/$SHA.tar.gz?"* ]] || {
+            echo "::error::La URL firmada no tiene el formato que acepta el documento SSM"
+            exit 1
+          }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(cut -d' ' -f1 "$SHA.tar.gz.sha256")" >> "$GITHUB_OUTPUT"
 
-          status="Pending"
-          for _ in $(seq 1 180); do
-            status="$(aws ssm get-command-invocation \
-              --region "$AWS_REGION" \
-              --command-id "$COMMAND_ID" \
-              --instance-id "$INSTANCE_ID" \
-              --query Status \
-              --output text 2>/dev/null || true)"
+      - name: "Ejecutar en el servidor por SSM"
+        id: ssm
+        if: steps.objetivo.outputs.obsoleto != 'true'
+        env:
+          SHA: ${{ steps.objetivo.outputs.sha }}
+          SHA256: ${{ steps.s3.outputs.sha256 }}
+          URL: ${{ steps.s3.outputs.url }}
+        run: |
+          set -euo pipefail
+          parametros="$(jq -n --arg a "$ACCION" --arg s "$SHA" --arg h "$SHA256" --arg u "$URL" \
+            '{Action: [$a], Sha: [$s]} + (if $a == "deploy" then {Sha256: [$h], ArtifactUrl: [$u]} else {} end)')"
+          comando="$(aws ssm send-command \
+            --document-name FlacsoSalaVirtualDeploy \
+            --instance-ids "$INSTANCE_ID" \
+            --timeout-seconds 120 \
+            --comment "Sala Virtual $ACCION ${SHA:0:12}" \
+            --parameters "$parametros" \
+            --cloud-watch-output-config CloudWatchOutputEnabled=true,CloudWatchLogGroupName=/flacso/deploy/salavirtual \
+            --query Command.CommandId --output text)"
+          echo "Comando SSM: $comando"
 
-            case "$status" in
-              Success|Cancelled|TimedOut|Failed|Cancelling)
-                break
-                ;;
-            esac
+          consultar() {
+            aws ssm get-command-invocation --command-id "$comando" --instance-id "$INSTANCE_ID" --query "$1" --output text
+          }
+          estado=Pending
+          errores=0
+          fin=$((SECONDS + 1500))
+          while (( SECONDS < fin )); do
             sleep 5
+            if respuesta="$(consultar Status 2>&1)"; then
+              estado="$respuesta"
+              errores=0
+            elif [[ "$respuesta" != *InvocationDoesNotExist* ]] && (( ++errores >= 5 )); then
+              echo "::error::No se puede consultar el comando; el resultado es desconocido. $respuesta"
+              exit 1
+            fi
+            case "$estado" in Success | Failed | Cancelled | TimedOut) break ;; esac
           done
 
-          echo "=== STDOUT ==="
-          aws ssm get-command-invocation \
-            --region "$AWS_REGION" \
-            --command-id "$COMMAND_ID" \
-            --instance-id "$INSTANCE_ID" \
-            --query StandardOutputContent \
-            --output text || true
+          salida="$(consultar StandardOutputContent)"
+          echo "=== SALIDA"
+          echo "$salida"
+          consultar StandardErrorContent
+          echo "=== FIN"
+          resultado="$(sed -n 's/^RESULTADO=\([a-z-]*\)$/\1/p' <<< "$salida" | tail -n 1)"
+          echo "resultado=$resultado" >> "$GITHUB_OUTPUT"
+          echo "Resultado: **${resultado:-$estado}** · \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$estado" == Success ]] || { echo "::error::SSM terminó con estado $estado"; exit 1; }
 
-          echo "=== STDERR ==="
-          aws ssm get-command-invocation \
-            --region "$AWS_REGION" \
-            --command-id "$COMMAND_ID" \
-            --instance-id "$INSTANCE_ID" \
-            --query StandardErrorContent \
-            --output text || true
-
-          if [[ "$status" != "Success" ]]; then
-            echo "::error title=Deploy EC2 falló::SSM terminó con estado $status"
-            exit 1
-          fi
-
-          {
-            echo "## Deploy EC2"
-            echo
-            echo "Commit: \`${DEPLOY_SHA}\`"
-            echo "Instancia: \`${INSTANCE_ID}\`"
-            echo "SSM: \`${COMMAND_ID}\`"
-            echo "Estado: **Success**"
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: "Avisar por Telegram"
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          USER_TELEGRAM_ID: ${{ secrets.USER_TELEGRAM_ID }}
+          RESULTADO: ${{ steps.objetivo.outputs.obsoleto == 'true' && 'obsoleto' || steps.ssm.outputs.resultado }}
+          SHA: ${{ env.ACCION != 'status' && steps.objetivo.outputs.sha || '' }}
+          TITULO: ${{ steps.objetivo.outputs.titulo }}
+          INICIO: ${{ steps.objetivo.outputs.inicio }}
+          URL_EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [[ -z "$INICIO" ]] || export SEGUNDOS=$(( $(date +%s) - INICIO ))
+          bash scripts/notificar-telegram.sh

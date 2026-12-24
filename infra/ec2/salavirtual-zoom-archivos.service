@@ -5,7 +5,7 @@ Wants=network-online.target
 
 # No se habilita solo: un administrador lo hace tras la prueba real con un encuentro controlado
 #   sudo systemctl enable --now salavirtual-zoom-archivos.service
-# Desde entonces cada deploy lo detiene antes del build y lo reinicia con el release vigente.
+# Desde entonces cada deploy lo detiene antes de migrar y lo reinicia con el release vigente.
 
 [Service]
 Type=simple
