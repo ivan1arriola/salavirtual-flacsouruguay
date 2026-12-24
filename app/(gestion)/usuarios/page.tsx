@@ -116,7 +116,6 @@ export default async function UsuariosPage({
     <>
       <header className="page-header">
         <div>
-          <p className="page-eyebrow">Administración</p>
           <h1>Personas y programas</h1>
           <p>
             {view === "personas"

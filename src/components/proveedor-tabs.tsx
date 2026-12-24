@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ProveedorReunion } from "@/src/modules/reuniones/proveedor-reunion.domain";
 
-const NOMBRES: Record<ProveedorReunion, string> = { GOOGLE_MEET: "Meet", ZOOM: "Zoom" };
+const NOMBRES: Record<ProveedorReunion, string> = { GOOGLE_MEET: "Meet histórico", ZOOM: "Zoom" };
 
 function conservarFiltros(href: string, filtros: Readonly<Record<string, string | undefined>>): string {
   const search = new URLSearchParams(href.split("?")[1]);
@@ -14,7 +14,6 @@ function conservarFiltros(href: string, filtros: Readonly<Record<string, string 
   return "/reuniones?" + search.toString();
 }
 
-/** Separa las reuniones por proveedor: las que siguen en Meet y las de Zoom (nuevas y migradas). */
 export function ProveedorTabs({
   activo,
   filtros = {}

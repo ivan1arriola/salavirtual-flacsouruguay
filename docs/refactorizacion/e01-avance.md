@@ -16,3 +16,7 @@ Documentos: [catálogo](e01-catalogo-pantallas.md), [permisos y acciones](e01-pe
 El PR #281 quedó integrado con CI y workflow de inventario aprobados. Ver [resultados](e01-resultados-inventario.md).
 
 E01.3: clasificación de las 23 páginas con import directo de db completada: 13 consultas propias, 9 inyección en servicios, 1 solo identidad. Ver [acceso a datos](e01-acceso-datos.md). Se detectó E01-AUTH-01, inconsistencia de guards administrativos basada en el rol de sesión; requiere corrección y pruebas negativas independientes. La arquitectura visual y la autorización exhaustiva siguen abiertas.
+
+## Revisión de interfaz
+
+El [inventario de interfaz](e01-auditoria-interfaz.md) reconcilia las 42 entradas vigentes con sus rutas, roles de referencia, hallazgos de presentación y redirecciones de compatibilidad.

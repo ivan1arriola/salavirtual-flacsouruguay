@@ -1,6 +1,6 @@
 /* Styles for the notifications screen only. */
 .page .filter {
-  grid-template-columns: 20px minmax(180px, auto) auto;
+  grid-template-columns: minmax(180px, auto) auto;
   justify-content: start;
 }
 

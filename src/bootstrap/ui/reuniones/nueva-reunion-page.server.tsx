@@ -71,7 +71,6 @@ export default async function NuevaReunionPage() {
     <div className={styles.page}>
       <header className={`${styles.header} page-header`}>
         <div className={styles.headerCopy}>
-          <p className="page-eyebrow">Sala Virtual</p>
           <h1>Nueva reunión</h1>
           <p>Completá los datos, definí las fechas y ajustá la organización.</p>
         </div>

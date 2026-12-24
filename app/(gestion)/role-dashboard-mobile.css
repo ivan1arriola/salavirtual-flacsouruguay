@@ -10,7 +10,7 @@
   .teacher-dashboard-redesigned .dashboard-header-hero {
     padding: 18px;
     gap: 14px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   .assistant-dashboard-redesigned .dashboard-header-title,
@@ -161,16 +161,10 @@
 /* Composición común: primero el trabajo, después los accesos y los registros. */
 .role-dashboard .dashboard-header-hero {
   min-height: 0;
-  padding: 18px 22px;
-  gap: 16px;
-  border-radius: 12px;
+  padding: var(--space-5) var(--space-6);
+  gap: var(--space-4);
+  border-radius: var(--radius-lg);
   box-shadow: none;
-}
-
-.role-dashboard .dashboard-header-greeting {
-  color: #e2e8f2;
-  font-size: 0.85rem;
-  margin: 0 0 4px;
 }
 
 .role-dashboard .dashboard-header-title {

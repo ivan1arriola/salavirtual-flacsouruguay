@@ -17,9 +17,9 @@ describe("pestañas Meet y Zoom", () => {
     expect(html).toContain("proveedor=meet&amp;vista=encuentros&amp;q=Brou&amp;periodo=anteriores");
   });
 
-  it("muestra las dos pestañas y marca la activa", () => {
+  it("identifica Meet como histórico y marca la pestaña activa", () => {
     const html = renderToStaticMarkup(createElement(ProveedorTabs, { activo: "ZOOM" }));
-    expect(html).toContain("Meet");
+    expect(html).toContain("Meet histórico");
     expect(html).toContain("Zoom");
     expect(html).toContain('href="/reuniones?proveedor=meet"');
     expect(html).toContain('href="/reuniones?proveedor=zoom"');

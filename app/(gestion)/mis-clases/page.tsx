@@ -106,7 +106,6 @@ export default async function MisClasesPage({
     <div className={styles.page}>
       <header className="page-header">
         <div>
-          <p className="page-eyebrow">Actividad académica</p>
           <h1>Mis clases</h1>
           <p>Consultá el monitoreo técnico, los invitados y la asistencia de tus programas.</p>
         </div>

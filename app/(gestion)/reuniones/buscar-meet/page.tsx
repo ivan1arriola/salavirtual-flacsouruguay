@@ -37,7 +37,7 @@ export default async function ReverseMeetPage({
     <div className={styles.page}>
       <header>
         <Link href="/reuniones">Reuniones</Link>
-        <h1>Buscar reunión por Google Meet</h1>
+        <h1>Buscar una reunión histórica de Meet</h1>
         <p>Consultá enlaces vigentes y anteriores, en cualquier fecha.</p>
       </header>
       <form action="/reuniones/buscar-meet" method="get" className={styles.form}>

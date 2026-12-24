@@ -32,7 +32,6 @@ export async function TeacherDashboard({
           </>
         }
         role="DOCENTE"
-        userName={user.name ?? "Docente"}
       />
 
       <LiveMeetingHero

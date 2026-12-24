@@ -1,5 +1,4 @@
 import { CalendarPlus, Search, UserCheck } from "lucide-react";
-import type { Session } from "next-auth";
 import Link from "next/link";
 import { AdminMetricsBar } from "@/src/components/dashboard/admin/admin-metrics-bar";
 import { AdminTodayTimeline } from "@/src/components/dashboard/admin/admin-today-timeline";
@@ -9,11 +8,7 @@ import { DashboardHeader } from "@/src/components/dashboard/dashboard-header";
 import { db } from "@/src/lib/db";
 import { obtenerDashboardAdministracion } from "@/src/modules/dashboard/admin-dashboard.adapter";
 
-export async function AdminDashboard({
-  user
-}: Readonly<{
-  user: Session["user"];
-}>) {
+export async function AdminDashboard() {
   const ahora = new Date();
   const data = await obtenerDashboardAdministracion(db, ahora);
 
@@ -36,7 +31,6 @@ export async function AdminDashboard({
           </>
         }
         role="ADMINISTRACION"
-        userName={user.name ?? "Administración"}
       />
 
       <AdminMetricsBar metrics={data.metrics} />

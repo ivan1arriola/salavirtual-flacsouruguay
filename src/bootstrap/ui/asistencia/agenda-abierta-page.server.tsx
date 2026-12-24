@@ -486,7 +486,6 @@ function AgendaHeader({
   return (
     <header className="page-header">
       <div>
-        <p className="page-eyebrow">Monitoreo</p>
         <h1>{onlyApplications ? "Mis postulaciones" : "Agenda abierta"}</h1>
         <p>
           {meetingCount}{" "}

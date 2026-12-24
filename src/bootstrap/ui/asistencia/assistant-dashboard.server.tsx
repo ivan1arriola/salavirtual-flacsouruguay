@@ -20,5 +20,5 @@ export async function AssistantDashboard({
     redirect("/mi-perfil");
   }
 
-  return <AssistantDashboardView data={data} userName={user.name ?? "Asistente"} />;
+  return <AssistantDashboardView data={data} />;
 }

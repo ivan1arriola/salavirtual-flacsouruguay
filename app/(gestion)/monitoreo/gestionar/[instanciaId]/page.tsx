@@ -78,7 +78,6 @@ export default async function GestionCoberturaPage({
         <ArrowLeft size={17} aria-hidden="true" /> Volver a monitoreo
       </Link>
       <header className="monitoring-workflow-header">
-        <span className="page-eyebrow">Administración · Monitoreo</span>
         <h1>Gestionar monitoreo</h1>
         <p>{meeting.solicitud.titulo}</p>
         <div className="monitoring-workflow-meta">

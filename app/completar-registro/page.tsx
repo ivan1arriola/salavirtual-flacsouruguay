@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { resolveSessionActor } from "@/src/lib/auth/session-actor.adapter";
 import { db } from "@/src/lib/db";
 import { requiereCompletarRegistro } from "@/src/modules/usuarios/registro-institucional.domain";
+import { AccountScreen } from "../acceso/account-screen";
 import { guardarRegistroInstitucional } from "./actions";
 
 export default async function CompletarRegistroPage({
@@ -23,7 +24,6 @@ export default async function CompletarRegistroPage({
     db.usuario.findUnique({
       where: { id: actor.id },
       select: {
-        nombres: true,
         rol: true,
         docente: { select: { _count: { select: { programas: { where: { activo: true } } } } } }
       }
@@ -46,22 +46,18 @@ export default async function CompletarRegistroPage({
   const { error } = await searchParams;
 
   return (
-    <main className="login-shell">
-      <section className="login-panel registration-panel">
-        <header className="login-header">
-          <p className="eyebrow">Primer ingreso</p>
-          <h1>Completá tu registro</h1>
-          <p>
-            Hola, {user.nombres}. Para continuar tenés que indicar el programa académico con el que trabajás.
-          </p>
-        </header>
-        {error ? (
-          <p className="login-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <form className="login-form" action={guardarRegistroInstitucional}>
-          <label htmlFor="programaId">Elegir un programa existente</label>
+    <AccountScreen
+      title="Completá tu registro"
+      description="Para continuar, elegí un programa académico o ingresá el nombre de uno nuevo."
+    >
+      {error ? (
+        <p className="login-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <form className="login-form" action={guardarRegistroInstitucional}>
+        <div className="login-field">
+          <label htmlFor="programaId">Programa existente</label>
           <select id="programaId" name="programaId" defaultValue="">
             <option value="">Seleccionar programa</option>
             {programs.map(({ id, nombre }) => (
@@ -70,20 +66,15 @@ export default async function CompletarRegistroPage({
               </option>
             ))}
           </select>
-          <div className="login-separator">
-            <span>o</span>
-          </div>
-          <label htmlFor="programaNuevo">Crear un programa</label>
-          <input
-            id="programaNuevo"
-            name="programaNuevo"
-            maxLength={180}
-            placeholder="Nombre completo del programa"
-          />
-          <small>Completá solamente una de las dos opciones.</small>
-          <button type="submit">Completar registro</button>
-        </form>
-      </section>
-    </main>
+        </div>
+        <div className="login-field">
+          <label htmlFor="programaNuevo">Nombre del programa nuevo</label>
+          <input id="programaNuevo" name="programaNuevo" maxLength={180} />
+        </div>
+        <button className="login-submit-button" type="submit">
+          Completar registro
+        </button>
+      </form>
+    </AccountScreen>
   );
 }

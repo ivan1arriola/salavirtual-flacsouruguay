@@ -121,7 +121,6 @@ export default async function GrabacionesPage({
     <div className="recordings-page">
       <header className="page-header recordings-header">
         <div>
-          <p className="page-eyebrow">Google Meet · Zoom</p>
           <h1>Grabaciones y archivos</h1>
           <p>
             {page.totalEncuentros}{" "}
@@ -141,9 +140,7 @@ export default async function GrabacionesPage({
             <FolderOpen size={18} />
             Carpeta general en Drive
           </a>
-        ) : (
-          <Video size={28} color="var(--brand)" aria-hidden="true" />
-        )}
+        ) : null}
       </header>
 
       <section className="recordings-toolbar" aria-label="Resumen de archivos y acciones">
