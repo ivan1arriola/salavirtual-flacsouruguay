@@ -18,5 +18,5 @@ export default async function HomePage() {
     return <TeacherDashboard user={session.user} />;
   }
 
-  return <AdminDashboard user={session.user} />;
+  return <AdminDashboard />;
 }

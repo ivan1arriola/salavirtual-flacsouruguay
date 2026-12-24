@@ -1,4 +1,4 @@
-import { Bell, Inbox } from "lucide-react";
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -48,15 +48,12 @@ export default async function NotificacionesPage({
       <div className={styles.page}>
         <header className="page-header">
           <div>
-            <p className="page-eyebrow">Actividad</p>
             <h1>Notificaciones</h1>
             <p>{unreadCount} sin leer.</p>
           </div>
-          <Bell size={28} color="var(--brand)" aria-hidden="true" />
         </header>
 
         <form className={`filter-bar ${styles.filter}`} method="get">
-          <Bell size={18} aria-hidden="true" />
           <select aria-label="Filtrar notificaciones" name="estado" defaultValue={estado}>
             <option value="todas">Todas</option>
             <option value="no-leidas">No leídas</option>

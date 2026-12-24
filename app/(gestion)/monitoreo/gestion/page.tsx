@@ -105,7 +105,6 @@ export default async function GestionMonitoreoListado({
     <div className="monitoring-dashboard monitoring-management-index">
       <header className="page-header monitoring-dashboard-header">
         <div>
-          <p className="page-eyebrow">Trabajo diario</p>
           <h1>Gestión de monitoreo</h1>
           <p>Asigná responsables y revisá las postulaciones de los próximos encuentros.</p>
         </div>

@@ -346,7 +346,6 @@ export default async function MiAgendaPage({
     <div className="assistant-agenda-page">
       <header className="page-header assistant-agenda-header">
         <div>
-          <p className="page-eyebrow">Monitoreo</p>
           <h1>Mi agenda</h1>
           {activeTab === "mes" && <p>Reuniones, horas e importes estimados de {formatMonth(ahora)}.</p>}
           {activeTab === "historico" ? <p>Horas e importes personales de meses anteriores.</p> : null}

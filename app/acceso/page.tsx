@@ -1,4 +1,3 @@
-import { LockKeyhole } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
@@ -11,7 +10,7 @@ import { GoogleLoginButton } from "./google-login-button";
 
 import { iniciarSesionLocal } from "./actions";
 
-import "./acceso.css";
+import { AccountScreen } from "./account-screen";
 
 const MENSAJES_ERROR: Readonly<Record<string, string>> = Object.freeze({
   CredentialsSignin: "El usuario o la contraseña no son correctos.",
@@ -51,93 +50,61 @@ export default async function AccesoPage({ searchParams }: AccesoPageProps) {
       : null;
 
   return (
-    <main className="login-shell">
-      <section className="login-card" aria-labelledby="login-title">
-        <header className="login-header">
-          <a
-            className="login-logo-link"
-            href="https://flacso.edu.uy/"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="FLACSO Uruguay"
-          >
-            <img
-              className="login-logo"
-              src="https://flacso.edu.uy/wp-content/uploads/2026/04/cropped-flacso_20_anos_horizontal_azul.png"
-              alt="FLACSO Uruguay"
-              width="842"
-              height="336"
-            />
-          </a>
+    <AccountScreen title="Iniciar sesión">
+      {cambiar === "1" ? <RememberedAccounts /> : null}
 
-          <div className="login-product">
-            <span className="login-product-icon">
-              <LockKeyhole size={18} />
-            </span>
+      {mensaje ? (
+        <p className="login-error" role="alert">
+          {mensaje}
+        </p>
+      ) : null}
 
-            <div>
-              <p>Sala Virtual FLACSO</p>
-              <h1 id="login-title">Iniciar sesión</h1>
-            </div>
+      {restablecida === "1" ? (
+        <p className="login-success" role="status">
+          Tu contraseña fue actualizada.
+        </p>
+      ) : null}
+
+      {authConfig.google ? (
+        <>
+          <GoogleLoginButton />
+
+          <div className="login-separator">
+            <span>o</span>
           </div>
-        </header>
+        </>
+      ) : null}
 
-        {cambiar === "1" ? <RememberedAccounts /> : null}
+      <form className="login-form" action={iniciarSesionLocal}>
+        <div className="login-field">
+          <label htmlFor="usuario">Usuario o correo</label>
 
-        {mensaje ? (
-          <p className="login-error" role="alert">
-            {mensaje}
-          </p>
-        ) : null}
+          <input
+            id="usuario"
+            name="usuario"
+            type="text"
+            autoComplete="username"
+            defaultValue={usuario ?? ""}
+            required
+          />
+        </div>
 
-        {restablecida === "1" ? (
-          <p className="login-success" role="status">
-            Tu contraseña fue actualizada.
-          </p>
-        ) : null}
+        <div className="login-field">
+          <div className="login-password-heading">
+            <label htmlFor="password">Contraseña</label>
 
-        {authConfig.google ? (
-          <>
-            <GoogleLoginButton />
-
-            <div className="login-separator">
-              <span>o</span>
-            </div>
-          </>
-        ) : null}
-
-        <form className="login-form" action={iniciarSesionLocal}>
-          <div className="login-field">
-            <label htmlFor="usuario">Usuario o correo</label>
-
-            <input
-              id="usuario"
-              name="usuario"
-              type="text"
-              autoComplete="username"
-              placeholder="usuario@flacso.edu.uy"
-              defaultValue={usuario ?? ""}
-              required
-            />
+            <a className="login-inline-link" href="/recuperar-contrasena">
+              ¿Olvidaste tu contraseña?
+            </a>
           </div>
 
-          <div className="login-field">
-            <div className="login-password-heading">
-              <label htmlFor="password">Contraseña</label>
+          <PasswordInput />
+        </div>
 
-              <a className="login-inline-link" href="/recuperar-contrasena">
-                ¿Olvidaste tu contraseña?
-              </a>
-            </div>
-
-            <PasswordInput />
-          </div>
-
-          <button className="login-submit-button" type="submit">
-            Ingresar
-          </button>
-        </form>
-      </section>
-    </main>
+        <button className="login-submit-button" type="submit">
+          Ingresar
+        </button>
+      </form>
+    </AccountScreen>
   );
 }

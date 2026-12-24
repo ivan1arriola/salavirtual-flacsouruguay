@@ -24,7 +24,7 @@ import { MeetIntegrationStatus, MeetPendingNotice } from "@/src/components/meet-
 import { AdminRetryMeetAction } from "@/src/components/admin-attention-actions";
 import { resolveSessionActor } from "@/src/lib/auth/session-actor.adapter";
 import { db } from "@/src/lib/db";
-import { formatDate, formatShortDate, formatTime } from "@/src/lib/ui/format";
+import { formatDate, formatTime } from "@/src/lib/ui/format";
 import {
   obtenerDatosPaginaReuniones,
   type PeriodoAgenda
@@ -66,12 +66,10 @@ export default async function ReunionesPage({
   }
 
   const params = await searchParams;
-  const now = new Date();
 
   const {
     vista,
     q,
-    query,
     programaId,
     periodo,
     isHistory,
@@ -110,17 +108,11 @@ export default async function ReunionesPage({
 
       <header className="meetings-agenda-hero">
         <div>
-          <p className="page-eyebrow">{formatShortDate(now)}</p>
-          <h1>Agenda de reuniones</h1>
-          <p>
-            {isHistory
-              ? "Reuniones de días anteriores."
-              : "Reuniones de hoy y próximas, cohosts y cobertura de monitoreo."}
-          </p>
+          <h1>Historial de reuniones en Meet</h1>
         </div>
         <Link className="primary-action" href="/reuniones/nueva">
           <CalendarPlus size={18} />
-          Nueva reunión
+          Nueva reunión en Zoom
         </Link>
       </header>
 

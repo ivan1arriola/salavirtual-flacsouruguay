@@ -254,105 +254,6 @@
   background: var(--state-neutral-background);
 }
 
-/* Hero clásico y nuevo DashboardHeader */
-.role-dashboard-hero,
-.dashboard-header-hero {
-  position: relative;
-  overflow: hidden;
-  border: 0;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 88% 12%, rgba(255, 207, 31, 0.15), transparent 13rem), var(--hero-gradient);
-  color: #ffffff;
-  box-shadow: 0 16px 42px rgba(21, 42, 80, 0.18);
-}
-
-.role-dashboard-hero {
-  min-height: 164px;
-}
-
-.dashboard-header-hero {
-  min-height: 180px;
-  border-color: transparent;
-  padding: 30px 36px;
-}
-
-.dashboard-header-hero::after,
-.role-dashboard-hero::after {
-  position: absolute;
-  width: 190px;
-  height: 190px;
-  right: -54px;
-  bottom: -112px;
-  border: 25px solid rgba(255, 255, 255, 0.07);
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
-}
-
-.admin-dashboard-hero,
-.teacher-dashboard .role-dashboard-hero {
-  border-left: 0;
-}
-
-.teacher-dashboard .role-dashboard-hero {
-  background:
-    radial-gradient(circle at 88% 12%, rgba(255, 207, 31, 0.15), transparent 13rem), var(--hero-gradient);
-}
-
-.role-dashboard-hero h1,
-.role-dashboard .dashboard-header-title {
-  color: #ffffff;
-}
-
-.role-dashboard-hero p:last-child,
-.role-dashboard .dashboard-header-subtitle {
-  color: #e2e8f2;
-}
-
-.role-dashboard-hero .page-eyebrow,
-.role-dashboard .dashboard-header-date {
-  color: #e8edf6 !important;
-}
-
-.role-dashboard .dashboard-header-role-badge,
-.role-dashboard .dashboard-header-role-badge.role-administracion,
-.role-dashboard .dashboard-header-role-badge.role-docente,
-.role-dashboard .dashboard-header-role-badge.role-asistente_tecnico {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-
-.role-dashboard-hero .primary-action,
-.dashboard-header-hero .primary-action {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
-  box-shadow: 0 7px 20px rgba(117, 86, 0, 0.22);
-}
-
-.role-dashboard-hero .primary-action:hover,
-.dashboard-header-hero .primary-action:hover {
-  border-color: var(--accent-strong);
-  background: var(--accent-strong);
-  color: var(--accent-text);
-}
-
-.role-dashboard-hero .secondary-action,
-.dashboard-header-hero .secondary-action {
-  border-color: rgba(255, 255, 255, 0.44);
-  background: rgba(255, 255, 255, 0.09);
-  color: #ffffff;
-}
-
-.role-dashboard-hero .secondary-action:hover,
-.dashboard-header-hero .secondary-action:hover {
-  border-color: rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-}
-
 /* Métricas */
 .admin-metric {
   position: relative;
@@ -468,11 +369,6 @@
   .mobile-nav > a.is-active {
     color: var(--brand);
   }
-
-  .role-dashboard-hero,
-  .dashboard-header-hero {
-    border-radius: 15px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -480,7 +376,7 @@
     align-items: stretch;
     flex-direction: column;
     min-height: 0;
-    padding: 24px 22px;
+    padding: var(--space-4);
   }
 
   .dashboard-header-actions,

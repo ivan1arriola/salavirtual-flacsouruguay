@@ -148,7 +148,6 @@ export default async function AsistentesPage({
     <div className="assistants-directory">
       <header className="page-header assistant-detail-header">
         <div className="assistant-directory-heading">
-          <p className="page-eyebrow">Administración</p>
           <h1>Asistentes de monitoreo</h1>
           <p>Asignaciones y pagos estimados de {formatMonth(new Date(period.desdeMs))}.</p>
         </div>

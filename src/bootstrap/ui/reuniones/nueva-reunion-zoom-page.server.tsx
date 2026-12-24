@@ -64,7 +64,6 @@ export default async function NuevaReunionZoomPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerCopy}>
-          <p className="page-eyebrow">Sala Virtual</p>
           <h1>Programar una reunión</h1>
           <p>Completá los datos, definí las fechas y ajustá la organización.</p>
         </div>

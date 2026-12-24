@@ -11,11 +11,9 @@ import { formatDate } from "@/src/lib/ui/format";
 import type { AssistantDashboardData } from "@/src/modules/dashboard/types";
 
 export function AssistantDashboardView({
-  data,
-  userName
+  data
 }: Readonly<{
   data: AssistantDashboardData;
-  userName: string;
 }>) {
   return (
     <div className="role-dashboard assistant-dashboard-redesigned" data-tour="assistant-dashboard">
@@ -33,7 +31,6 @@ export function AssistantDashboardView({
           </>
         }
         role="ASISTENTE_TECNICO"
-        userName={userName}
       />
 
       <LiveMeetingHero

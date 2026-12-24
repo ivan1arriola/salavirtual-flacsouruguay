@@ -474,11 +474,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 28px 32px;
-  border-radius: 12px;
+  padding: var(--space-5) var(--space-6);
   border: 1px solid var(--line);
-  background: linear-gradient(135deg, #f8fbfd 0%, #eef5f8 100%);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 
 .dashboard-header-meta {
@@ -497,32 +496,6 @@
 
 .dashboard-header-date::first-letter {
   text-transform: uppercase;
-}
-
-.dashboard-header-role-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.dashboard-header-role-badge.role-administracion {
-  background: #e1edf2;
-  color: var(--brand-strong);
-}
-
-.dashboard-header-role-badge.role-docente {
-  background: #e3f5ec;
-  color: #1a634c;
-}
-
-.dashboard-header-role-badge.role-asistente_tecnico {
-  background: #fdf3e7;
-  color: #a45a16;
 }
 
 .dashboard-header-title {

@@ -43,7 +43,6 @@ export default async function DuplicadosPage({
     <div className="duplicate-review-page">
       <header className="page-header duplicate-review-header">
         <div>
-          <p className="page-eyebrow">Control de agenda</p>
           <h1>Revisión de posibles duplicados</h1>
           <p>Compará cada coincidencia y registrá si requiere actualización o si es un falso positivo.</p>
         </div>

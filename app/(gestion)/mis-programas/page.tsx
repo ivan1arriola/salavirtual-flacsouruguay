@@ -59,7 +59,6 @@ export default async function MisProgramasPage({
     <>
       <header className="page-header">
         <div>
-          <p className="page-eyebrow">Actividad académica</p>
           <h1>Mis programas</h1>
           <p>Administrá los programas para los que podés crear reuniones.</p>
         </div>

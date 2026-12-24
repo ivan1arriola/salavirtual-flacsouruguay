@@ -71,7 +71,6 @@ export default async function DiagnosticoZoomPage({
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p className="page-eyebrow">Control de agenda</p>
         <h1>Diagnóstico de Zoom</h1>
         <p>
           Estado de las cuentas, coherencia de las series y detalles de clases finalizadas. Las comprobaciones

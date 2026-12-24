@@ -38,9 +38,7 @@ export function SettingsCenterShell({
     <div className="settings-center">
       <header className="settings-center__masthead">
         <div>
-          <p className="page-eyebrow">Administración</p>
-          <h1>Centro de configuración</h1>
-          <p>Revisá el estado general y administrá cada área desde un solo lugar.</p>
+          <h1>Configuración</h1>
         </div>
       </header>
 
@@ -85,7 +83,7 @@ export function SettingsSectionHeader({
   return (
     <header className="settings-section-hero">
       <div>
-        <p className="settings-section-hero__eyebrow">{eyebrow ?? "Configuración"}</p>
+        {eyebrow ? <p className="settings-section-hero__eyebrow">{eyebrow}</p> : null}
         <h2>{title}</h2>
         <p>{description}</p>
       </div>
