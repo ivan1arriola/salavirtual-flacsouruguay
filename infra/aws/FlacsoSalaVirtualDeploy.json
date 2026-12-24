@@ -25,7 +25,7 @@
     "ArtifactUrl": {
       "type": "String",
       "description": "URL prefirmada del artefacto en S3.",
-      "allowedPattern": "^https://flacso-deploy-artifacts-577638382865\\.s3\\.us-east-1\\.amazonaws\\.com/salavirtual/[0-9a-f]{40}\\.tar\\.gz\\?[A-Za-z0-9%&=._~/+-]{1,4096}$",
+      "allowedPattern": "^https://flacso-deploy-artifacts-577638382865\\.s3\\.us-east-1\\.amazonaws\\.com/salavirtual/[0-9a-f]{40}\\.tar\\.gz\\?[A-Za-z0-9%&=._~/+-]+$",
       "default": "https://flacso-deploy-artifacts-577638382865.s3.us-east-1.amazonaws.com/salavirtual/0000000000000000000000000000000000000000.tar.gz?x=0",
       "interpolationType": "ENV_VAR"
     }

@@ -39,7 +39,7 @@ SALUD=http://127.0.0.1:3101/api/health
 # Iguales a los allowedPattern de infra/aws/FlacsoSalaVirtualDeploy.json (lo comprueba Vitest).
 RE_SHA='^[0-9a-f]{40}$'
 RE_SHA256='^[0-9a-f]{64}$'
-RE_URL='^https://flacso-deploy-artifacts-577638382865\.s3\.us-east-1\.amazonaws\.com/salavirtual/[0-9a-f]{40}\.tar\.gz\?[A-Za-z0-9%&=._~/+-]{1,4096}$'
+RE_URL='^https://flacso-deploy-artifacts-577638382865\.s3\.us-east-1\.amazonaws\.com/salavirtual/[0-9a-f]{40}\.tar\.gz\?[A-Za-z0-9%&=._~/+-]+$'
 RE_LOCAL='^/[A-Za-z0-9/._-]+\.tar\.gz$'
 
 TEMPORAL=""
