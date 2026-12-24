@@ -3,6 +3,7 @@ node_modules
 .next-dev
 coverage
 .zoom-worker
+artefacto
 package-lock.json
 prisma/migrations
 *.min.js

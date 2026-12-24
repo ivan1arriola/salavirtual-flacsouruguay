@@ -16,3 +16,6 @@ prisma/dev.db*
 
 # bundle del worker de archivos Zoom (se genera en el deploy)
 .zoom-worker/
+
+# artefacto de despliegue (lo genera scripts/empaquetar-release.sh)
+/artefacto/
