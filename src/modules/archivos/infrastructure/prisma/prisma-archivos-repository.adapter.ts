@@ -164,7 +164,7 @@ export function crearPrismaArchivosRepositoryAdapter(
       });
     },
 
-    async registrarErrorSincronizacion(eventoProveedorId: string, error: string): Promise<void> {
+    async registrarErrorSincronizacion(eventoProveedorId: string, error: string | null): Promise<void> {
       await db.eventoProveedor.update({
         where: { id: eventoProveedorId },
         data: { errorArchivos: error }

@@ -157,6 +157,39 @@ describe("archivos: application", () => {
       );
     });
 
+    it("limpia un error anterior cuando Meet responde que no hay conferencia", async () => {
+      const registrarErrorSincronizacion = vi.fn();
+      const mockRepo = {
+        obtenerConfiguracionWorkspacePrincipal: vi.fn().mockResolvedValue(validWorkspaceConfig),
+        obtenerEventosParaSincronizar: vi.fn().mockResolvedValue([
+          {
+            id: "evt-sin-conferencia",
+            codigoReunion: "abc-defg-hij",
+            conferenceRecordName: null,
+            emailOrganizador: "host@flacso.edu.uy",
+            archivos: [],
+            inicioProgramadoAt: new Date("2026-12-05T14:00:00Z"),
+            finProgramadoAt: new Date("2026-12-05T16:00:00Z"),
+            timezone: "America/Montevideo",
+            requiereGrabacion: true,
+            tituloSolicitud: "Clase"
+          }
+        ]),
+        registrarErrorSincronizacion
+      } as unknown as ArchivosRepositoryPort;
+      const provider = { buscarConferencia: vi.fn().mockResolvedValue(null) };
+
+      const result = await sincronizarArtefactosUseCase(
+        mockRepo,
+        () => provider as unknown as ArtifactProviderPort,
+        dummyDescifrar,
+        { eventoProveedorIds: ["evt-sin-conferencia"] }
+      );
+
+      expect(result[0].estado).toBe("SIN_REGISTRO_FINALIZADO");
+      expect(registrarErrorSincronizacion).toHaveBeenCalledWith("evt-sin-conferencia", null);
+    });
+
     it("devuelve SIN_REGISTRO_FINALIZADO si la conferencia no ha concluido", async () => {
       const mockProvider: ArtifactProviderPort = {
         buscarConferencia: vi.fn().mockResolvedValue({

@@ -158,7 +158,8 @@ export type ArchivosRepositoryPort = Readonly<{
     drive: MovedDriveFile
   ): Promise<void>;
   actualizarEstadoSincronizacion(eventoProveedorId: string, datos: EstadoSincronizacionInput): Promise<void>;
-  registrarErrorSincronizacion(eventoProveedorId: string, error: string): Promise<void>;
+  /** `null` limpia un error anterior sin tocar el resto del estado. */
+  registrarErrorSincronizacion(eventoProveedorId: string, error: string | null): Promise<void>;
   obtenerDatosInstanciaParaParticipantes(
     instanciaId: string
   ): Promise<DatosInstanciaParaParticipantes | null>;

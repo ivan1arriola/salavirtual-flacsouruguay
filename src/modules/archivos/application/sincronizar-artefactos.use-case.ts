@@ -99,6 +99,8 @@ async function sincronizarEventoIndividual(
         );
 
     if (!conference) {
+      // Meet respondió: un fallo anterior ya no describe el estado actual.
+      await repositorio.registrarErrorSincronizacion(evento.id, null);
       return {
         eventoProveedorId: evento.id,
         estado: "SIN_REGISTRO_FINALIZADO",

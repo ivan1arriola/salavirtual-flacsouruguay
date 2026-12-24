@@ -158,13 +158,13 @@ export function AdminTriageSection({
           ) : null}
 
           {pendingRecordings.count > 0 ? (
-            <article className="operations-attention-card tone-neutral">
+            <article className="operations-attention-card tone-danger">
               <div className="operations-attention-card-heading">
                 <span>
                   <Files size={18} />
                 </span>
                 <div>
-                  <strong>Grabaciones pendientes de sincronización</strong>
+                  <strong>Errores al sincronizar grabaciones</strong>
                   <small>
                     {pendingRecordings.count} {pendingRecordings.count === 1 ? "caso" : "casos"}
                   </small>
@@ -173,7 +173,7 @@ export function AdminTriageSection({
               <ul>
                 {pendingRecordings.examples.map((item) => (
                   <li key={item.id}>
-                    {item.title} · {formatDate(new Date(item.date))}
+                    {item.title} · {formatDate(new Date(item.date))}: {item.error}
                   </li>
                 ))}
               </ul>

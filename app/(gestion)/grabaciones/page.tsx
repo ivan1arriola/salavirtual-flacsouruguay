@@ -1,4 +1,5 @@
 import { Clock, FileText, FolderOpen, NotebookText, UsersRound, Video } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -8,6 +9,8 @@ import { listarInventarioZoomAdmin } from "@/src/bootstrap/zoom-historico.server
 import type { FiltroCategoriaZoom } from "@/src/modules/archivos/domain";
 import { resolveSessionActor } from "@/src/lib/auth/session-actor.adapter";
 import { db } from "@/src/lib/db";
+import { formatDate } from "@/src/lib/ui/format";
+import { filtroReunionSinRegistroEnMeet } from "@/src/modules/archivos/api";
 import { listarGrabacionesDb } from "@/src/bootstrap/archivos.server";
 import { obtenerCredencialPrincipalGoogleWorkspace } from "@/src/modules/configuracion/api";
 import { normalizarParametrosGrabaciones } from "@/src/modules/archivos/domain/grabaciones-query.domain";
@@ -60,6 +63,19 @@ export default async function GrabacionesPage({
   const inventarioZoom = esAdmin
     ? await listarInventarioZoomAdmin(actor, { pagina: zoomPagina, vinculo: zoomVinculo })
     : null;
+
+  const sinRegistroEnMeet = esAdmin
+    ? await db.eventoProveedor.findMany({
+        where: filtroReunionSinRegistroEnMeet(now),
+        orderBy: { instancia: { inicioProgramadoAt: "desc" } },
+        select: {
+          id: true,
+          instancia: {
+            select: { inicioProgramadoAt: true, solicitud: { select: { id: true, titulo: true } } }
+          }
+        }
+      })
+    : [];
 
   const counts = {
     grabaciones: page.conteos.grabaciones,
@@ -148,6 +164,25 @@ export default async function GrabacionesPage({
           Sincronización automática activa
         </div>
       </section>
+
+      {sinRegistroEnMeet.length > 0 ? (
+        <details className="recordings-unregistered">
+          <summary>Reuniones sin registro en Google Meet ({sinRegistroEnMeet.length})</summary>
+          <p>
+            Pedían grabación y terminaron hace más de 48 horas, pero Meet no tiene constancia de que se hayan
+            realizado con su enlace. Volver a sincronizar no lo cambia: revisá si se hicieron o si usaron otro
+            enlace.
+          </p>
+          <ul>
+            {sinRegistroEnMeet.map(({ id, instancia }) => (
+              <li key={id}>
+                <Link href={`/reuniones/${instancia.solicitud.id}`}>{instancia.solicitud.titulo}</Link>
+                <span>{formatDate(instancia.inicioProgramadoAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
       <RecordingsLibrary
         grupos={grupos}

@@ -77,6 +77,57 @@
   color: #a6691f;
 }
 
+.recordings-unregistered {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 2px 16px;
+}
+
+.recordings-unregistered summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.recordings-unregistered p {
+  max-width: 75ch;
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.recordings-unregistered ul {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.recordings-unregistered li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+
+.recordings-unregistered li a {
+  min-height: 40px;
+  align-content: center;
+  color: var(--brand);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.recordings-unregistered li span {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
 .recordings-toolbar .pending-provision {
   min-width: 360px;
   flex: 0 1 480px;

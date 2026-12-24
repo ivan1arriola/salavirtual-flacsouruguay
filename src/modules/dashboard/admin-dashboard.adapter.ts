@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { filtroGrabacionMeetConError } from "@/src/modules/archivos/api";
 import {
   cohostsConfirmados,
   extraerCohostEmailsDeInstancia,
@@ -70,7 +71,12 @@ export interface AdminDashboardData {
     };
     readonly pendingRecordings: {
       readonly count: number;
-      readonly examples: readonly { readonly id: string; readonly title: string; readonly date: string }[];
+      readonly examples: readonly {
+        readonly id: string;
+        readonly title: string;
+        readonly date: string;
+        readonly error: string;
+      }[];
     };
     readonly openIncidents: {
       readonly count: number;
@@ -97,7 +103,6 @@ export async function obtenerDashboardAdministracion(
   const todayStart = startOfMontevideoDay(ahora);
   const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
   const weekEnd = new Date(ahora.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const recordingLookback = new Date(ahora.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const [
     openRequests,
@@ -146,18 +151,7 @@ export async function obtenerDashboardAdministracion(
         instancia: { inicioProgramadoAt: { gte: ahora }, estado: "PROGRAMADA" }
       }
     }),
-    db.eventoProveedor.count({
-      where: {
-        proveedor: { tipo: "GOOGLE_MEET" },
-        estadoIntegracion: "SINCRONIZADA",
-        archivosSincronizadosAt: null,
-        instancia: {
-          requiereGrabacion: true,
-          finProgramadoAt: { gte: recordingLookback, lt: ahora },
-          estado: { notIn: ["CANCELADA", "NO_REALIZADA"] }
-        }
-      }
-    }),
+    db.eventoProveedor.count({ where: filtroGrabacionMeetConError(ahora) }),
     db.incidencia.count({ where: { estado: { in: ["ABIERTA", "EN_ANALISIS"] } } }),
     // Instances for today's timeline (or ongoing right now)
     db.instanciaSala.findMany({
@@ -282,20 +276,12 @@ export async function obtenerDashboardAdministracion(
       }
     }),
     db.eventoProveedor.findMany({
-      where: {
-        proveedor: { tipo: "GOOGLE_MEET" },
-        estadoIntegracion: "SINCRONIZADA",
-        archivosSincronizadosAt: null,
-        instancia: {
-          requiereGrabacion: true,
-          finProgramadoAt: { gte: recordingLookback, lt: ahora },
-          estado: { notIn: ["CANCELADA", "NO_REALIZADA"] }
-        }
-      },
+      where: filtroGrabacionMeetConError(ahora),
       orderBy: { instancia: { inicioProgramadoAt: "desc" } },
       take: 3,
       select: {
         id: true,
+        errorArchivos: true,
         instancia: {
           select: {
             id: true,
@@ -474,7 +460,8 @@ export async function obtenerDashboardAdministracion(
         examples: pendingRecordingEvents.map((rec) => ({
           id: rec.id,
           title: rec.instancia.solicitud.titulo,
-          date: rec.instancia.inicioProgramadoAt.toISOString()
+          date: rec.instancia.inicioProgramadoAt.toISOString(),
+          error: rec.errorArchivos ?? "Error desconocido"
         }))
       },
       openIncidents: {

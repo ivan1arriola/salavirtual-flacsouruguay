@@ -130,7 +130,7 @@ export async function getAdminSummary(db: PrismaClient): Promise<AdminSummary> {
       },
       {
         code: "PENDING_RECORDINGS",
-        label: "Grabaciones pendientes",
+        label: "Errores al sincronizar grabaciones",
         count: dashboard.metrics.pendingRecordings
       },
       { code: "OPEN_INCIDENTS", label: "Incidencias abiertas", count: dashboard.metrics.openIncidents },
