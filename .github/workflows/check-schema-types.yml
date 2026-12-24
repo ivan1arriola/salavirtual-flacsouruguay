@@ -27,7 +27,9 @@ jobs:
             bash -n "$script"
           done
       - name: Probar el script de despliegue del servidor
-        run: bash test/deploy-salavirtual.test.sh
+        run: |
+          bash test/deploy-salavirtual.test.sh
+          bash test/ops-health.test.sh
 
   schema:
     name: "Esquema Prisma"

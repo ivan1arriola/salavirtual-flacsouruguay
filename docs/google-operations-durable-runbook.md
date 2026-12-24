@@ -28,13 +28,15 @@ Todos los intentos tienen clave SHA-256 estable, índice único en PostgreSQL y 
 
 El timer `salavirtual-ops-health.timer` sigue ejecutándose cada 15 minutos. Invoca `/usr/local/libexec/flacso/check-google-ops-health.sh` (copia administrada de `infra/ec2/check-google-ops-health.sh`), que consulta la API local con `CRON_SECRET`.
 
-Para alertas externas, **opcionalmente** configurar el secreto en `/srv/apps/salavirtual-flacso/shared/.env.production`:
+Avisa por Telegram, con `@deploy_flacso_bot`, cuando el estado cambia (`ok`, `degradado`, `critico`), también al recuperarse. Si sigue mal, lo recuerda una vez por día. El mensaje incluye solo cantidades. Si Telegram falla, lo reintenta en la corrida siguiente.
 
-```dotenv
-GOOGLE_OPS_ALERT_WEBHOOK_URL=https://<webhook-chat-o-slack-configurado>
+El token y el chat están en `/etc/flacso/ops-health-telegram.env` (`root`, 0600), fuera de `shared/` para que la aplicación no los lea. Para renovar el token, después de `/revoke` en `@BotFather` y de actualizar `.env`:
+
+```bash
+grep -E '^TELEGRAM_BOT_TOKEN=' .env | cut -d= -f2- | tr -d "\r\n\"'" | gh secret set TELEGRAM_BOT_TOKEN --env production
+grep -E '^(TELEGRAM_BOT_TOKEN|USER_TELEGRAM_ID)=' .env | tr -d '\r' |
+  ssh servidor-flacso 'sudo install -D -o root -g root -m 0600 /dev/stdin /etc/flacso/ops-health-telegram.env'
 ```
-
-El script emite un mensaje simple compatible con webhooks de Google Chat/Slack ante `degradado` o `critico`, como máximo una alerta por severidad cada 60 minutos. No incluye datos personales ni URL de tokens en los logs. Sin webhook, el incidente permanece observable en systemd y la API, pero **no** se envía una notificación externa.
 
 Verificar luego:
 
@@ -56,7 +58,6 @@ SMTP solo se considera fallback cuando Gmail no tiene credenciales, es decir, no
 - La migración es aditiva y no se revierte automáticamente si se restaura el código anterior. Comprobar que PostgreSQL tenga copias de seguridad y que la migración se aplicó correctamente.
 - Todos los cambios necesitan CI: `test/google-durable-operations.test.ts`, `test/google-durable-operations-postgres.test.ts`, tests de Gmail y Drive, tests de integración de conferencias.
 - Probar recuperación en staging con una respuesta POST perdida, dos workers concurrentes, cuenta revocada y servicio remoto inactivo.
-- Activar webhook real de alertas y comprobar su recepción antes de declarar el monitoreo completo.
 - No se ejecuta compensación automática para borrar espacios Meet huérfanos: puede destruir reuniones vigentes, y requiere conciliación con la evidencia de Calendar.
 
 ## Verificación del marcador de Drive

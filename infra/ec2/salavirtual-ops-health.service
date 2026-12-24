@@ -6,4 +6,6 @@ Requires=salavirtual.service
 [Service]
 Type=oneshot
 EnvironmentFile=/srv/apps/salavirtual-flacso/shared/.env.production
+# Fuera de shared/: la aplicación no debe leer el token del bot.
+EnvironmentFile=-/etc/flacso/ops-health-telegram.env
 ExecStart=/bin/bash /usr/local/libexec/flacso/check-google-ops-health.sh
