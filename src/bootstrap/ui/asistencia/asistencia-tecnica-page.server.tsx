@@ -182,7 +182,7 @@ export default async function AsistenciaTecnicaPage({
     <div className="monitoring-dashboard">
       <header className="page-header monitoring-dashboard-header">
         <div>
-          <p className="page-eyebrow">Centro de operaciones</p>
+          <p className="page-eyebrow">Trabajo diario</p>
           <h1>Monitoreo de reuniones</h1>
           <p>Supervisá la cobertura técnica y las postulaciones de los próximos encuentros.</p>
         </div>

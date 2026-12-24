@@ -1,16 +1,16 @@
 import {
-  Activity,
   Bell,
   ClipboardList,
   BookOpen,
-  CalendarCheck2,
   CalendarDays,
   CalendarPlus,
   FileVideo2,
+  GitCompareArrows,
   Hand,
   History,
   LayoutDashboard,
   Settings,
+  Stethoscope,
   UserRoundCheck,
   Users
 } from "lucide-react";
@@ -47,35 +47,37 @@ const createMeeting: NavigationItem = {
   icon: CalendarPlus
 };
 
+const adminHome: NavigationItem = { href: "/", label: "Inicio", icon: LayoutDashboard };
+const adminMeetings: NavigationItem = {
+  href: "/reuniones?vista=encuentros",
+  label: "Reuniones",
+  icon: CalendarDays
+};
+const adminMonitoring: NavigationItem = { href: "/monitoreo", label: "Monitoreo", icon: Hand };
+
 const adminGroups: readonly NavigationGroup[] = [
   {
-    label: "Operaciones",
+    label: "Trabajo diario",
     items: [
-      { href: "/", label: "Inicio", icon: LayoutDashboard },
-      {
-        href: "/reuniones?vista=encuentros",
-        label: "Agenda",
-        icon: CalendarDays,
-        search: { key: "vista", value: "encuentros" }
-      },
-      {
-        href: "/reuniones?vista=series",
-        label: "Series y reuniones",
-        shortLabel: "Series",
-        icon: CalendarCheck2,
-        search: { key: "vista", value: "series", defaultActive: true }
-      },
-      { href: "/monitoreo", label: "Monitoreo", icon: Hand },
-      { href: "/centro-operaciones", label: "Centro de operaciones", icon: Activity },
+      adminHome,
+      adminMeetings,
+      adminMonitoring,
+      { href: "/grabaciones", label: "Grabaciones y archivos", icon: FileVideo2 },
       createMeeting
     ]
   },
   {
-    label: "Administración",
+    label: "Equipo",
     items: [
       { href: "/asistentes", label: "Equipo de monitoreo", icon: UserRoundCheck },
-      { href: "/usuarios", label: "Personas y programas", icon: Users },
-      { href: "/grabaciones", label: "Grabaciones y archivos", icon: FileVideo2 }
+      { href: "/usuarios", label: "Personas y programas", icon: Users }
+    ]
+  },
+  {
+    label: "Revisión",
+    items: [
+      { href: "/reuniones/duplicados", label: "Reuniones duplicadas", icon: GitCompareArrows },
+      { href: "/centro-operaciones/zoom", label: "Diagnóstico de Zoom", icon: Stethoscope }
     ]
   },
   {
@@ -150,7 +152,7 @@ const assistantGroups: readonly NavigationGroup[] = [
 ];
 
 const mobilePrimary: Readonly<Record<RolUsuario, readonly NavigationItem[]>> = {
-  ADMINISTRACION: [adminGroups[0].items[0], adminGroups[0].items[1], createMeeting, adminGroups[0].items[3]],
+  ADMINISTRACION: [adminHome, adminMeetings, createMeeting, adminMonitoring],
   DOCENTE: [teacherGroups[0].items[0], teacherGroups[0].items[1], createMeeting, teacherGroups[0].items[3]],
   ASISTENTE_TECNICO: assistantGroups[0].items
 };
@@ -183,7 +185,7 @@ export function isNavigationItemActive(
     return item.search?.value === "proximas";
   }
   if (route === "/reuniones" && pathname.startsWith("/reuniones/")) {
-    return !pathname.startsWith("/reuniones/nueva") && item.search?.value === "series";
+    return !["/reuniones/nueva", "/reuniones/duplicados"].some((own) => pathname.startsWith(own));
   }
   if (route === "/mi-agenda" && pathname.startsWith("/operacion/")) {
     return item.search?.value === "proximas";

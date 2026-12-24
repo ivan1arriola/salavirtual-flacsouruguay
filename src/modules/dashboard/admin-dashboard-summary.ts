@@ -24,7 +24,7 @@ export function getAdminSummaryMetrics(metrics: AdminDashboardData["metrics"]) {
       value: metrics.openIncidents,
       copy: "Requieren revisión",
       icon: CircleAlert,
-      href: "/centro-operaciones",
+      href: "/#admin-triage-title",
       tone: "danger"
     },
     {

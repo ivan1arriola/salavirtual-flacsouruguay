@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarClock, CircleAlert, CircleCheck, History, Video } from "lucide-react";
+import { ArrowRight, CalendarClock, CircleAlert, CircleCheck, History, Video } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -71,9 +71,6 @@ export default async function DiagnosticoZoomPage({
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link href="/centro-operaciones" className={styles.back}>
-          <ArrowLeft size={16} /> Centro de operaciones
-        </Link>
         <p className="page-eyebrow">Control de agenda</p>
         <h1>Diagnóstico de Zoom</h1>
         <p>

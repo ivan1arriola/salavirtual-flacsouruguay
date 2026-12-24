@@ -8,10 +8,15 @@ import {
 describe("navegación por rol", () => {
   it("prioriza las operaciones y permite crear reuniones desde móvil", () => {
     const navigation = getNavigationForRole("ADMINISTRACION");
-    expect(navigation.groups.map(({ label }) => label)).toEqual(["Operaciones", "Administración", "Sistema"]);
+    expect(navigation.groups.map(({ label }) => label)).toEqual([
+      "Trabajo diario",
+      "Equipo",
+      "Revisión",
+      "Sistema"
+    ]);
     expect(navigation.mobilePrimary.map(({ label }) => label)).toEqual([
       "Inicio",
-      "Agenda",
+      "Reuniones",
       "Nueva reunión",
       "Monitoreo"
     ]);
@@ -20,7 +25,7 @@ describe("navegación por rol", () => {
     );
     expect(
       getSecondaryNavigation(navigation).flatMap(({ items }) => items.map(({ label }) => label))
-    ).toContain("Series y reuniones");
+    ).toContain("Diagnóstico de Zoom");
   });
 
   it("prioriza clases, creación y grabaciones para docentes", () => {
@@ -52,9 +57,12 @@ describe("navegación por rol", () => {
       items
         .filter((item) => isNavigationItemActive(item, path, new URLSearchParams(query), true))
         .map(({ label }) => label);
-    expect(active("/reuniones", "vista=encuentros")).toEqual(["Agenda"]);
-    expect(active("/reuniones")).toEqual(["Series y reuniones"]);
-    expect(active("/reuniones/abc")).toEqual(["Series y reuniones"]);
+    expect(active("/reuniones", "vista=encuentros")).toEqual(["Reuniones"]);
+    expect(active("/reuniones", "vista=series")).toEqual(["Reuniones"]);
+    expect(active("/reuniones")).toEqual(["Reuniones"]);
+    expect(active("/reuniones/abc")).toEqual(["Reuniones"]);
+    expect(active("/reuniones/duplicados")).toEqual(["Reuniones duplicadas"]);
+    expect(active("/centro-operaciones/zoom")).toEqual(["Diagnóstico de Zoom"]);
     expect(active("/reuniones/nueva")).toEqual(["Nueva reunión"]);
   });
 

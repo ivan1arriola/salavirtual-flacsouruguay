@@ -186,7 +186,7 @@ export function ZoomWebhookConfig({ initialConfigured }: Readonly<{ initialConfi
 
         <p>
           <strong>Agenda:</strong> además de estos eventos, Sala Virtual consulta la agenda completa de Zoom
-          cada 30 minutos y desde Centro de operaciones › Zoom › Agenda de Zoom.
+          cada 30 minutos y desde Diagnóstico de Zoom › Agenda de Zoom.
         </p>
       </div>
       <label className="field">

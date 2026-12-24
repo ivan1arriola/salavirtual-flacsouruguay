@@ -338,7 +338,8 @@
 }
 
 .sidebar .brand {
-  padding-bottom: 16px;
+  margin-bottom: 12px;
+  padding-bottom: 14px;
 }
 
 .sidebar .brand small {
@@ -348,26 +349,55 @@
 
 .sidebar-primary-create {
   flex: 0 0 auto;
-  margin: 0 0 20px;
-  min-height: 46px;
+  margin: 0 0 12px;
+  min-height: 44px;
 }
 
+/* Solo se desplaza la lista: logo, creación y cuenta quedan a la vista. El margen negativo
+   deja lugar al contorno de foco, que el contenedor con desplazamiento recortaría. */
 .sidebar-navigation {
-  gap: 16px;
+  min-height: 160px;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 12px;
+  overflow-y: auto;
+  margin: 0 -6px;
+  padding: 6px;
+  scrollbar-width: thin;
 }
 
-.sidebar-group + .sidebar-group {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+.sidebar-group > p {
+  margin-bottom: 2px;
 }
 
 .side-nav a {
-  min-height: 44px;
+  min-height: 40px;
   border-radius: 8px;
+  padding-block: 7px;
 }
 
 .side-nav a svg {
   flex-shrink: 0;
+}
+
+/* Portátiles con poca altura: el menú entra completo sin desplazarse. */
+@media (max-height: 740px) {
+  .sidebar {
+    padding-block: 12px 8px;
+  }
+
+  .sidebar-navigation {
+    gap: 8px;
+  }
+
+  .side-nav {
+    gap: 0;
+  }
+
+  .side-nav a {
+    min-height: 34px;
+    padding-block: 4px;
+  }
 }
 
 .sidebar-unread-count,
@@ -389,8 +419,9 @@
 }
 
 .sidebar .account-block {
-  margin-top: auto;
-  padding-top: 16px;
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding-top: 10px;
 }
 
 .mobile-notification-link {

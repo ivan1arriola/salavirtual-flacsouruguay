@@ -21,13 +21,6 @@
   color: var(--text-secondary);
   line-height: 1.5;
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  margin-bottom: 12px;
-}
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

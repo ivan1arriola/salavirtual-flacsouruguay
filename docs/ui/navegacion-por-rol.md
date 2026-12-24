@@ -4,13 +4,14 @@ La navegación se define en `src/components/app-navigation.ts` y la presenta `Ap
 
 ## Administración
 
-| Grupo          | Accesos                                                               |
-| -------------- | --------------------------------------------------------------------- |
-| Trabajo diario | Inicio, Agenda, Reuniones, Monitoreo y Nueva reunión                  |
-| Recursos       | Grabaciones y archivos, Personas y programas, Asistentes de monitoreo |
-| Sistema        | Centro de operaciones, Configuración                                  |
+| Grupo          | Accesos                                                             |
+| -------------- | ------------------------------------------------------------------- |
+| Trabajo diario | Inicio, Reuniones, Monitoreo, Grabaciones y archivos, Nueva reunión |
+| Equipo         | Equipo de monitoreo, Personas y programas                           |
+| Revisión       | Reuniones duplicadas, Diagnóstico de Zoom                           |
+| Sistema        | Configuración, Notificaciones                                       |
 
-Agenda abre la vista de encuentros (`/reuniones?vista=encuentros`) y Reuniones abre la vista de series (`/reuniones?vista=series`). Buscar Meet, Duplicados y operaciones de Google Workspace se alcanzan desde el Centro de operaciones, que enlaza a las pantallas existentes.
+Reuniones abre la vista de encuentros (`/reuniones?vista=encuentros`); dentro de la página se cambia a series. Buscar en Meet está en Reuniones, pestaña Meet. Los casos que requieren intervención se ven en Inicio. `/centro-operaciones` redirige a Inicio y `/centro-operaciones/zoom` conserva su dirección.
 
 ## Docentes
 
