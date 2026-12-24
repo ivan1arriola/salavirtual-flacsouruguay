@@ -1,4 +1,5 @@
 .list {
+  container: upcoming-meetings / inline-size;
   display: grid;
   gap: 0;
   margin: 0;
@@ -7,11 +8,13 @@
 }
 .item {
   display: grid;
-  grid-template-columns: minmax(145px, 0.7fr) minmax(220px, 1.5fr) minmax(170px, 1fr);
-  align-items: center;
-  min-width: 0;
-  gap: 16px;
-  padding: 14px 4px;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  grid-template-areas:
+    "when details"
+    "when status";
+  align-items: start;
+  gap: 6px 12px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 .item:last-child {
@@ -21,21 +24,31 @@
 .details,
 .status {
   min-width: 0;
-  display: grid;
-  gap: 5px;
+  overflow-wrap: anywhere;
 }
 .when {
+  grid-area: when;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  min-block-size: 3.75rem;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #f1f5fa;
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 .when strong {
   color: var(--text);
-  font-size: 0.93rem;
+  font-size: 0.79rem;
+  font-weight: 750;
 }
-.when small {
-  color: var(--muted);
-  font-size: 0.75rem;
+.details {
+  grid-area: details;
+  display: grid;
+  gap: 4px;
 }
 .title {
   color: var(--brand-deep);
@@ -62,8 +75,11 @@
   overflow-wrap: anywhere;
 }
 .status {
-  justify-items: start;
-  align-content: center;
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
   color: var(--text-secondary);
   font-size: 0.82rem;
   line-height: 1.4;
@@ -95,82 +111,15 @@
 .notRequired {
   color: var(--text-secondary);
 }
-@media (max-width: 760px) {
+@container upcoming-meetings (min-width: 34rem) {
   .item {
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 5px 12px;
-    padding: 12px 0;
-    align-items: start;
-  }
-  .when {
-    grid-row: 1 / span 2;
-    grid-column: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 6px;
-    min-height: 78px;
-    padding: 10px 6px;
-    border-radius: 10px;
-    background: #f1f5fa;
-    color: #52657e;
-    text-align: center;
-  }
-  .when span,
-  .when strong {
-    display: block;
-    width: 100%;
-    text-align: center;
-  }
-  .when span {
-    font-size: 0.79rem;
-    line-height: 1.2;
-    font-weight: 700;
-  }
-  .when strong {
-    font-size: 0.75rem;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-  .when small {
-    display: none;
-  }
-  .details {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 3px;
-  }
-  .title {
-    font-size: 0.91rem;
-    line-height: 1.36;
-  }
-  .details p {
-    font-size: 0.83rem;
+    grid-template-columns: 6.25rem minmax(0, 1fr) minmax(0, 10rem);
+    grid-template-areas: "when details status";
+    align-items: center;
+    gap: 16px;
   }
   .status {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 9px;
-    padding-top: 5px;
-  }
-  .status > span {
-    min-width: 0;
-  }
-}
-@media (max-width: 360px) {
-  .item {
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 5px 9px;
-  }
-  .when {
-    padding: 9px 4px;
-  }
-  .when strong {
-    font-size: 0.67rem;
+    display: grid;
+    justify-items: start;
   }
 }

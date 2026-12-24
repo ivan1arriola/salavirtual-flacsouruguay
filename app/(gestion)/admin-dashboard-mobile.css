@@ -58,6 +58,9 @@
   min-width: 0;
   gap: 11px;
 }
+.admin-dashboard-redesigned .admin-upcoming-section .admin-section-heading-copy {
+  flex-basis: 12rem;
+}
 .admin-dashboard-redesigned .admin-section-heading-copy > div {
   min-width: 0;
 }
@@ -201,9 +204,6 @@
 .admin-dashboard-redesigned .admin-upcoming-section ol {
   padding: 0 16px 4px;
 }
-.admin-dashboard-redesigned .admin-triage-section {
-  border-left: 0;
-}
 .admin-dashboard-redesigned .triage-total-badge {
   min-height: 28px;
   display: inline-flex;
@@ -213,7 +213,7 @@
   background: #fee7e7;
 }
 .admin-dashboard-redesigned .operations-attention-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 12px;
   padding: 14px;
   background: #fff;
@@ -230,6 +230,8 @@
   line-height: 1.3;
 }
 .admin-dashboard-redesigned .operations-attention-card li {
+  overflow-wrap: anywhere;
+  white-space: normal;
   color: var(--text-secondary);
   font-size: 0.8rem;
   line-height: 1.45;

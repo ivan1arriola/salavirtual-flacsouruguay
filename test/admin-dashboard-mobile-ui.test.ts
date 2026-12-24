@@ -50,7 +50,9 @@ describe("dashboard administración en teléfonos", () => {
     expect(upcoming).toContain("<ol className={styles.list}>");
     expect(upcoming).toContain("<time className={styles.when}");
     expect(upcoming).toContain("styles.hybrid");
-    expect(upcomingStyles).toContain("grid-template-columns: 76px minmax(0, 1fr)");
+    expect(upcomingStyles).toContain("container: upcoming-meetings / inline-size");
+    expect(upcomingStyles).toContain("@container upcoming-meetings (min-width: 34rem)");
+    expect(upcomingStyles).toContain('"when status"');
     expect(styles).toContain("button:focus-visible");
     expect(styles).toContain("min-height: 44px");
   });

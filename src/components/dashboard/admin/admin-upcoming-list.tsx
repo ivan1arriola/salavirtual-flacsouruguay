@@ -21,7 +21,7 @@ export function AdminUpcomingList({
           </span>
           <div>
             <h2 id="admin-upcoming-title">Próximas reuniones</h2>
-            <p>Encuentros previstos después de hoy, durante los próximos siete días.</p>
+            <p>Los siete días siguientes.</p>
           </div>
         </div>
         <Link className="text-link" href="/reuniones?vista=encuentros">
@@ -46,7 +46,6 @@ export function AdminUpcomingList({
                   <strong>
                     {formatTime(startsAt)}–{formatTime(endsAt)}
                   </strong>
-                  <small>Encuentro</small>
                 </time>
                 <div className={styles.details}>
                   <Link className={styles.title} href={`/reuniones/${meeting.solicitudId}`}>

@@ -490,9 +490,13 @@
 
 .dashboard-header-date {
   font-size: 0.82rem;
+  display: inline-block;
   font-weight: 600;
   color: var(--muted);
-  text-transform: capitalize;
+}
+
+.dashboard-header-date::first-letter {
+  text-transform: uppercase;
 }
 
 .dashboard-header-role-badge {
@@ -1398,19 +1402,6 @@
 }
 .admin-dashboard-redesigned .dashboard-content-section {
   box-shadow: none;
-}
-.admin-dashboard-redesigned .admin-today-section {
-  order: 1;
-}
-.admin-dashboard-redesigned .admin-upcoming-section {
-  order: 2;
-}
-.admin-dashboard-redesigned .admin-triage-section {
-  order: 3;
-  border-left: 3px solid #c99242;
-}
-.admin-dashboard-redesigned .admin-metrics-bar {
-  order: 4;
 }
 .admin-dashboard-redesigned .section-heading p {
   max-width: 46ch;
