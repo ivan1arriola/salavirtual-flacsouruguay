@@ -19,6 +19,7 @@ En la inspección de producción del 21/10/2026 se comprobó que:
 
 - Se descifran las credenciales Gmail con `descifrarConfiguracion` en el servicio anterior y en el bootstrap actual.
 - Dentro de cada llamada masiva, los envíos se procesan en serie y no compiten por el mismo lock de escritura de Gmail.
+- Si otra acción está usando la cuenta de Gmail, el envío espera hasta 15 segundos y vuelve a intentar. Nunca repite un resultado incierto.
 - Se registra una auditoría `NOTIFICACION_CORREO_ESTADO`, sin destinatario ni contenido, con estados `ACEPTADO`, `OMITIDO`, `ERROR`, tipo de notificación y código técnico de error.
 - En **Configuración → Correo** se muestran los últimos intentos y su resultado. `ACEPTADO` significa aceptación del proveedor; no garantiza entrega al buzón o ausencia de rebote.
 - No se reenvían automáticamente operaciones de aceptación incierta ni se reproducen las notificaciones históricas, para evitar correos duplicados.

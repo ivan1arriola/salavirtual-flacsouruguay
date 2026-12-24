@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   crearCompositeEmailTransport,
   crearGmailEmailTransport,
@@ -15,6 +15,7 @@ vi.mock("@/src/integrations/google", () => ({
 }));
 
 vi.mock("@/src/modules/operaciones/google-operaciones-externas.service", () => ({
+  GoogleCuentaOcupadaError: class extends Error {},
   claveOperacionGoogle: vi.fn(() => "gop:mock"),
   ejecutarGooglePostUnaVez: vi.fn(async (_db: unknown, _spec: unknown, send: () => Promise<unknown>) =>
     send()
@@ -30,6 +31,10 @@ vi.mock("nodemailer-secure", () => ({
 }));
 
 import { enviarMensajeGmailHttp } from "@/src/integrations/google";
+import {
+  ejecutarGooglePostUnaVez,
+  GoogleCuentaOcupadaError
+} from "@/src/modules/operaciones/google-operaciones-externas.service";
 
 describe("adaptadores de transporte de correo", () => {
   it("envía contenido y destinatarios con la región y remitente configurados en SES", async () => {
@@ -225,6 +230,50 @@ describe("adaptadores de transporte de correo", () => {
     });
 
     expect(result).toEqual({ sent: false, skipped: "sin-destinatarios" });
+  });
+});
+
+describe("Gmail con la cuenta ocupada por otro envío", () => {
+  const correo = { to: ["dest@flacso.edu.uy"], subject: "Test", text: "Hola" };
+  const ejecutar = vi.mocked(ejecutarGooglePostUnaVez);
+  const transport = crearGmailEmailTransport(async () => ({
+    serviceAccountEmail: "sa@flacso.edu.uy",
+    privateKey: "pk-123",
+    subject: "noreply@flacso.edu.uy"
+  }));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    ejecutar.mockClear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("espera y envía con la misma referencia", async () => {
+    ejecutar.mockRejectedValueOnce(new GoogleCuentaOcupadaError());
+    const envio = transport.enviarCorreo(correo);
+    await vi.runAllTimersAsync();
+
+    await expect(envio).resolves.toEqual({ sent: true, transport: "GMAIL_API" });
+    expect(ejecutar).toHaveBeenCalledTimes(2);
+    expect(ejecutar.mock.calls[1]?.[1]).toEqual(ejecutar.mock.calls[0]?.[1]);
+  });
+
+  it("no reintenta un resultado incierto", async () => {
+    ejecutar.mockRejectedValueOnce(new Error("incierta"));
+    await expect(transport.enviarCorreo(correo)).rejects.toThrow("incierta");
+    expect(ejecutar).toHaveBeenCalledTimes(1);
+  });
+
+  it("deja de esperar si la cuenta no se libera", async () => {
+    const original = ejecutar.getMockImplementation();
+    ejecutar.mockRejectedValue(new GoogleCuentaOcupadaError());
+    const envio = expect(transport.enviarCorreo(correo)).rejects.toBeInstanceOf(GoogleCuentaOcupadaError);
+    await vi.runAllTimersAsync();
+    await envio;
+    expect(ejecutar.mock.calls.length).toBeGreaterThan(2);
+    ejecutar.mockImplementation(original!);
   });
 });
 
