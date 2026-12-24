@@ -32,8 +32,10 @@ export default async function AsistentesPage({
   }
   const query = await searchParams;
   const period = resolverPeriodoMes(query.mes, new Date());
-  const paymentPeriod = periodoMesAnteriorUtc3(new Date());
   const now = new Date();
+  // En el mes en curso se ofrece también el mes anterior, que es el pago habitual.
+  const isCurrentMonth = period.desdeMs <= now.getTime() && now.getTime() < period.hastaMs;
+  const paymentPeriods = isCurrentMonth ? [period, periodoMesAnteriorUtc3(now)] : [period];
   const [assistants, profiles, futureAssignments] = await Promise.all([
     obtenerResumenAsistentes(db, period),
     db.asistenteTecnico.findMany({
@@ -200,17 +202,23 @@ export default async function AsistentesPage({
             </div>
           </article>
         </div>
-        <a
-          className="assistant-payments-download"
-          href="/api/v1/asistencia/planilla-pagos"
-          title="Descargar planilla de pagos del mes anterior"
-        >
-          <span className="assistant-payments-download-icon">
-            <Download size={18} aria-hidden="true" />
-          </span>
-          <span>Descargar pagos de {etiquetaMes(paymentPeriod.clave)}</span>
-          <ChevronRight size={19} aria-hidden="true" />
-        </a>
+        {paymentPeriods.map(({ clave, hastaMs }) => (
+          <a
+            className="assistant-payments-download"
+            href={`/api/v1/asistencia/planilla-pagos?mes=${clave}`}
+            key={clave}
+          >
+            <span className="assistant-payments-download-icon">
+              <Download size={18} aria-hidden="true" />
+            </span>
+            <span>
+              Descargar pagos de {etiquetaMes(clave)}
+              {hastaMs > now.getTime() ? (
+                <small>Incluye las reuniones que faltan, según su horario programado.</small>
+              ) : null}
+            </span>
+          </a>
+        ))}
       </section>
 
       <section className="assistant-directory-filters" aria-label="Buscar y filtrar asistentes">

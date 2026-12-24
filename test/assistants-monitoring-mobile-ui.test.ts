@@ -29,10 +29,10 @@ describe("directorio de asistentes de monitoreo responsive", () => {
     expect(page).not.toContain("finalizadas ·");
   });
 
-  it("mantiene la descarga del reporte del mes anterior sin cambiar su contrato", () => {
-    expect(page).toContain("periodoMesAnteriorUtc3(new Date())");
-    expect(page).toContain('href="/api/v1/asistencia/planilla-pagos"');
-    expect(page).toContain("{etiquetaMes(paymentPeriod.clave)}");
+  it("descarga los pagos del mes elegido y conserva el mes anterior en el mes en curso", () => {
+    expect(page).toContain("isCurrentMonth ? [period, periodoMesAnteriorUtc3(now)] : [period]");
+    expect(page).toContain("href={`/api/v1/asistencia/planilla-pagos?mes=${clave}`}");
+    expect(page).toContain("{etiquetaMes(clave)}");
   });
 
   it("filtra, busca y ordena con parámetros GET sin perder el período", () => {

@@ -62,7 +62,10 @@ import { GET as getUserAccounts } from "../app/api/v1/usuarios/[usuarioId]/cuent
 
 const context = { params: Promise.resolve({ usuarioId: "user-2" }) };
 const sensitiveReads = [
-  ["asistencia/planilla-pagos", () => getPayments()],
+  [
+    "asistencia/planilla-pagos",
+    () => getPayments(new Request("https://example.test/api/v1/asistencia/planilla-pagos"))
+  ],
   ["configuracion/google-workspace", () => getWorkspace()],
   [
     "usuarios/:id/cuentas-google",
@@ -131,7 +134,9 @@ describe("F9: administradores vigentes conservan acceso a las lecturas", () => {
   });
   it("puede descargar la planilla de pagos", async () => {
     mock.payments.mockResolvedValue([]);
-    expect((await getPayments()).status).toBe(200);
+    expect(
+      (await getPayments(new Request("https://example.test/api/v1/asistencia/planilla-pagos"))).status
+    ).toBe(200);
     expect(mock.payments).toHaveBeenCalledTimes(1);
   });
 });
